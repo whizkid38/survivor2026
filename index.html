@@ -184,10 +184,21 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:v
 .at-sym{opacity:.5}
 
 /* Modifier tags */
-.mod-row{font-size:9px;color:rgba(122,128,153,.6);margin-bottom:4px}
-.mod-tag{display:inline-block;padding:1px 5px;border-radius:3px;margin-right:3px;font-weight:500}
+.mod-row{font-size:9px;color:rgba(122,128,153,.6);margin-bottom:4px;display:flex;flex-wrap:wrap;gap:3px}
+.mod-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:3px;font-weight:500;font-size:9px}
 .mod-road{background:rgba(232,148,74,.1);color:var(--amb)}
 .mod-home{background:rgba(74,201,126,.08);color:rgba(74,201,126,.75)}
+.mod-long-road{background:rgba(232,74,74,.1);color:var(--red)}
+.mod-fresh-home{background:rgba(74,201,126,.12);color:var(--grn)}
+.mod-back-road{background:rgba(59,143,232,.1);color:var(--blue)}
+
+/* Opponent detail rows under chips */
+.opp-details{margin-bottom:5px}
+.opp-detail-row{display:flex;align-items:baseline;gap:5px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.opp-detail-row:last-child{border-bottom:none}
+.opp-detail-name{font-size:9px;font-weight:600;color:var(--mut);min-width:52px;flex-shrink:0}
+.opp-detail-rec{font-size:9px;color:var(--txt);flex:1}
+.opp-detail-sched{font-size:9px;color:var(--mut);flex-shrink:0}
 
 /* Starters */
 .series-block{margin-bottom:4px;background:rgba(255,255,255,.025);border-radius:5px;overflow:hidden}
@@ -280,6 +291,26 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:v
   font-family:monospace;font-size:11px;
 }
 
+/* ── TEAM OUTLOOK ── */
+.outlook-table{width:100%;border-collapse:collapse;font-size:12px}
+.outlook-table th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600;padding:6px 10px;text-align:left;border-bottom:1px solid var(--bdr2);white-space:nowrap}
+.outlook-table td{padding:7px 10px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+.outlook-table tr:last-child td{border-bottom:none}
+.outlook-table tr.cur-wk td{background:rgba(232,200,74,.05)}
+.outlook-table tr.picked-wk td{background:rgba(232,200,74,.08)}
+.ow-wk{font-size:11px;font-weight:500;color:var(--mut);white-space:nowrap}
+.ow-wk.gold{color:var(--gold);font-weight:600}
+.ow-date{font-size:10px;color:rgba(122,128,153,.5);display:block;margin-top:1px}
+.ow-opp{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.ow-sched{display:flex;flex-wrap:wrap;gap:3px}
+.ow-conf{font-family:'Bebas Neue',sans-serif;font-size:18px;min-width:36px;text-align:right;line-height:1}
+.ow-bar-wrap{height:4px;background:rgba(255,255,255,.07);border-radius:2px;width:70px}
+.ow-bar-fill{height:4px;border-radius:2px}
+.ow-pick-icon{font-size:12px;text-align:center;width:20px}
+@media(max-width:520px){
+  .outlook-table th:nth-child(4),.outlook-table td:nth-child(4){display:none}
+}
+
 /* ── LOADING ── */
 .loading-board{padding:40px 0;text-align:center;color:var(--mut);font-size:13px}
 .spinner{width:28px;height:28px;border:2px solid var(--bdr2);border-top-color:var(--gold);
@@ -331,6 +362,7 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:v
   <button class="tab" onclick="sw('p')">Our Picks</button>
   <button class="tab" onclick="sw('o')">Optimizer</button>
   <button class="tab" onclick="sw('r')">Rankings</button>
+  <button class="tab" onclick="sw('t')">Team Outlook</button>
   <button class="tab" onclick="sw('h')">📋 How to host</button>
 </div>
 
@@ -358,7 +390,8 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:v
       <span class="fl">vs</span>
       <select id="of" onchange="render()"><option value="all">Any opp</option></select>
       <select id="sf" onchange="render()">
-        <option value="all">All teams</option>
+        <option value="upcoming" selected>Upcoming weeks</option>
+        <option value="all">All weeks</option>
         <option value="avail">Available only</option>
       </select>
     </div>
@@ -379,6 +412,18 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:v
 
   <!-- RANKINGS -->
   <div class="panel" id="panel-r"><div class="rl" id="rl"></div></div>
+
+  <!-- TEAM OUTLOOK -->
+  <div class="panel" id="panel-t">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <span class="fl" style="font-size:13px">Pick a team:</span>
+      <select id="outlookTeam" onchange="renderOutlook()" style="font-family:'DM Sans',sans-serif;font-size:13px;background:var(--surf);border:1px solid var(--bdr2);color:var(--txt);border-radius:var(--r);padding:7px 26px 7px 10px;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a8099'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:right 8px center;">
+        <option value="">— Select —</option>
+      </select>
+      <span id="outlookUsed" style="font-size:11px;color:var(--mut)"></span>
+    </div>
+    <div id="outlookBoard"></div>
+  </div>
 
   <!-- HOW TO HOST -->
   <div class="panel" id="panel-h">
@@ -405,38 +450,70 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:v
 </div>
 
 <script>
-// ─── TEAMS ─────────────────────────────────────────────────────────────────────
+// ─── TEAMS (tiers & notes updated May 17 2026) ────────────────────────────────
+// Tiers reflect live standings. Preseason p values kept as Bayesian prior anchor.
+// Live tier recalculates automatically from win% once ≥20 GP (see fetchStats).
 const TEAMS=[
-  {a:"LAD",n:"Dodgers",   mlbId:119,tier:1,p:101,note:"Back-to-back champs, deepest roster"},
-  {a:"SEA",n:"Mariners",  mlbId:136,tier:1,p:97, note:"Best AL team, elite rotation"},
-  {a:"TOR",n:"Blue Jays", mlbId:141,tier:1,p:95, note:"Near-WS last year, loaded offense"},
-  {a:"PHI",n:"Phillies",  mlbId:143,tier:1,p:92, note:"Wheeler leads Cy Young-caliber staff"},
-  {a:"NYY",n:"Yankees",   mlbId:147,tier:1,p:91, note:"Always dangerous, rotation questions"},
-  {a:"NYM",n:"Mets",      mlbId:121,tier:2,p:89, note:"Soto + Alonso, strong pitching"},
-  {a:"BOS",n:"Red Sox",   mlbId:111,tier:2,p:88, note:"WBC-hot offense, improved bullpen"},
-  {a:"CHC",n:"Cubs",      mlbId:112,tier:2,p:87, note:"Bregman added, NL Central favorites"},
-  {a:"DET",n:"Tigers",    mlbId:116,tier:2,p:87, note:"Skubal + Valdez rotation is elite"},
-  {a:"BAL",n:"Orioles",   mlbId:110,tier:2,p:85, note:"Young core, strong upside"},
-  {a:"ATL",n:"Braves",    mlbId:144,tier:2,p:84, note:"Perennial contender"},
-  {a:"MIL",n:"Brewers",   mlbId:158,tier:2,p:83, note:"3-time NL Central champs"},
-  {a:"HOU",n:"Astros",    mlbId:117,tier:3,p:80, note:"Altuve + Alvarez still elite"},
-  {a:"AZ", n:"D-backs",   mlbId:109,tier:3,p:79, note:"Arenado trade, speedy lineup"},
-  {a:"CIN",n:"Reds",      mlbId:113,tier:3,p:78, note:"2025 playoff team, trending up"},
-  {a:"SD", n:"Padres",    mlbId:135,tier:3,p:78, note:"Talented but inconsistent"},
-  {a:"PIT",n:"Pirates",   mlbId:134,tier:3,p:77, note:"Skenes breakout candidate"},
-  {a:"SF", n:"Giants",    mlbId:137,tier:3,p:76, note:"Devers + new manager energy"},
-  {a:"CLE",n:"Guardians", mlbId:114,tier:3,p:76, note:"Defending AL Central champs"},
-  {a:"TEX",n:"Rangers",   mlbId:140,tier:3,p:75, note:"Strong rotation if healthy"},
-  {a:"ATH",n:"Athletics", mlbId:133,tier:3,p:74, note:"Kurtz star + new ballpark energy"},
-  {a:"KC", n:"Royals",    mlbId:118,tier:4,p:71, note:"Witt Jr needs lineup help"},
-  {a:"STL",n:"Cardinals", mlbId:138,tier:4,p:69, note:"Rebuilding around youth"},
-  {a:"MIN",n:"Twins",     mlbId:142,tier:4,p:68, note:"Low-investment offseason"},
-  {a:"TB", n:"Rays",      mlbId:139,tier:4,p:67, note:"Rebuilding, trading veterans"},
-  {a:"WSH",n:"Nationals", mlbId:120,tier:4,p:65, note:"Youth movement, 90+ loss pace"},
-  {a:"CWS",n:"White Sox", mlbId:145,tier:4,p:64, note:"Baby steps from worst-ever record"},
-  {a:"LAA",n:"Angels",    mlbId:108,tier:4,p:63, note:"Full rebuild"},
-  {a:"COL",n:"Rockies",   mlbId:115,tier:4,p:62, note:"Worst NL team"},
-  {a:"MIA",n:"Marlins",   mlbId:146,tier:4,p:61, note:"Full teardown"},
+  // ATL 31-15 (.674) — best record in baseball
+  {a:"ATL",n:"Braves",    mlbId:144,tier:1,p:101,note:"Best record in baseball, 31-15, stingy 3.29 RA/G"},
+  // TB 29-15 (.659) — surprising AL leader
+  {a:"TB", n:"Rays",      mlbId:139,tier:1,p:97, note:"AL leader 29-15, shocking overachievers, W7 streak"},
+  // CHC 29-17 (.630) — NL Central dominant
+  {a:"CHC",n:"Cubs",      mlbId:112,tier:1,p:95, note:"NL Central leaders 29-17, Bregman + deep rotation"},
+  // NYY 28-18 (.609)
+  {a:"NYY",n:"Yankees",   mlbId:147,tier:1,p:91, note:"28-18, AL East 2nd, cold L10 (3-7) but proven"},
+  // LAD 28-18 (.609)
+  {a:"LAD",n:"Dodgers",   mlbId:119,tier:1,p:101,note:"28-18, NL West leaders, W6 streak, deepest roster"},
+  // SD 27-18 (.600)
+  {a:"SD", n:"Padres",    mlbId:135,tier:2,p:90, note:"27-18, hot L10 (6-4), quietly elite"},
+  // STL 27-18 (.600) — massive overperformer
+  {a:"STL",n:"Cardinals", mlbId:138,tier:2,p:87, note:"27-18, biggest preseason surprise, W6 streak"},
+  // MIL 26-17 (.605) — surging L10
+  {a:"MIL",n:"Brewers",   mlbId:158,tier:2,p:88, note:"26-17, scorching L10 (8-2), NL Central 2nd"},
+  // PHI 25-23 (.521) — underperforming preseason expectations
+  {a:"PHI",n:"Phillies",  mlbId:143,tier:2,p:92, note:"25-23, hot L10 (7-3), Wheeler still elite"},
+  // CLE 25-22 (.532)
+  {a:"CLE",n:"Guardians", mlbId:114,tier:2,p:85, note:"25-22, AL Central leaders, W7 L10"},
+  // CWS 23-22 (.511) — another massive surprise
+  {a:"CWS",n:"White Sox", mlbId:145,tier:2,p:64, note:"23-22, stunning overachiever from worst-ever pace"},
+  // ATH 23-22 (.511)
+  {a:"ATH",n:"Athletics", mlbId:133,tier:2,p:80, note:"23-22, AL West leaders, young core clicking"},
+  // PIT 24-22 (.522)
+  {a:"PIT",n:"Pirates",   mlbId:134,tier:2,p:83, note:"24-22, Skenes dominant, L10 (5-5)"},
+  // CIN 24-22 (.522)
+  {a:"CIN",n:"Reds",      mlbId:113,tier:2,p:82, note:"24-22, NL Central 4th, L10 (4-6)"},
+  // WSH 23-23 (.500) — wild overperformer
+  {a:"WSH",n:"Nationals", mlbId:120,tier:3,p:70, note:"23-23, huge surprise, scorching L10 (7-3)"},
+  // SEA 22-25 (.468)
+  {a:"SEA",n:"Mariners",  mlbId:136,tier:3,p:90, note:"22-25, underperforming badly, L10 (5-5)"},
+  // TEX 21-24 (.467)
+  {a:"TEX",n:"Rangers",   mlbId:140,tier:3,p:82, note:"21-24, .500 L10, rotation staying healthy"},
+  // AZ 21-23 (.477)
+  {a:"AZ", n:"D-backs",   mlbId:109,tier:3,p:82, note:"21-23, L10 (4-6), below preseason hopes"},
+  // TOR 20-25 (.444)
+  {a:"TOR",n:"Blue Jays", mlbId:141,tier:3,p:88, note:"20-25, big underperformer, L10 (4-6)"},
+  // BAL 20-26 (.435)
+  {a:"BAL",n:"Orioles",   mlbId:110,tier:3,p:82, note:"20-26, struggling, L10 (4-6)"},
+  // DET 20-26 (.435)
+  {a:"DET",n:"Tigers",    mlbId:116,tier:3,p:84, note:"20-26, cold L10 (2-8), rotation inconsistent"},
+  // MIN 20-26 (.435)
+  {a:"MIN",n:"Twins",     mlbId:142,tier:3,p:72, note:"20-26, L10 (4-6), middle of pack"},
+  // MIA 21-25 (.457)
+  {a:"MIA",n:"Marlins",   mlbId:146,tier:3,p:65, note:"21-25, overperforming teardown roster, L10 (5-5)"},
+  // KC 19-27 (.413)
+  {a:"KC", n:"Royals",    mlbId:118,tier:4,p:74, note:"19-27, cold L10 (2-8), Witt Jr not enough"},
+  // BOS 19-26 (.422)
+  {a:"BOS",n:"Red Sox",   mlbId:111,tier:4,p:80, note:"19-26, underperforming, L10 unknown"},
+  // NYM 19-26 (.422)
+  {a:"NYM",n:"Mets",      mlbId:121,tier:4,p:82, note:"19-26, Soto/Alonso not clicking yet"},
+  // HOU 19-28 (.404)
+  {a:"HOU",n:"Astros",    mlbId:117,tier:4,p:78, note:"19-28, dynasty aging out, L10 (4-6)"},
+  // SF 19-27 (.413)
+  {a:"SF", n:"Giants",    mlbId:137,tier:4,p:76, note:"19-27, worst run diff in NL (-48)"},
+  // COL 18-28 (.391)
+  {a:"COL",n:"Rockies",   mlbId:115,tier:4,p:62, note:"18-28, NL West cellar, Coors effect fading"},
+  // LAA 16-30 (.348)
+  {a:"LAA",n:"Angels",    mlbId:108,tier:4,p:63, note:"16-30, worst AL record, full rebuild"},
 ];
 const TM={},TM_ID={};
 TEAMS.forEach(t=>{TM[t.a]=t;TM_ID[t.mlbId]=t;});
@@ -462,7 +539,7 @@ function currentWeek(){
 
 // ─── STORES ────────────────────────────────────────────────────────────────────
 let S={},STATS={},scheduleLoaded=false,statsLoaded=false;
-const SK="mlb_surv26_sched_v5",STK="mlb_surv26_stats_v5";
+const SK="mlb_surv26_sched_v8",STK="mlb_surv26_stats_v8";
 
 // ─── DETECT file:// ────────────────────────────────────────────────────────────
 const isFileProtocol = location.protocol === "file:";
@@ -520,7 +597,20 @@ async function fetchSchedule(force=false){
 
 // ─── FETCH STANDINGS ───────────────────────────────────────────────────────────
 async function fetchStats(force=false){
-  if(!force){try{const c=sessionStorage.getItem(STK);if(c){STATS=JSON.parse(c);statsLoaded=true;return;}}catch(e){}}
+  if(!force){
+    try{
+      const c=sessionStorage.getItem(STK);
+      if(c){
+        const parsed=JSON.parse(c);
+        // Expire standings cache after 6 hours so results update same day
+        const age=Date.now()-(parsed._fetchedAt||0);
+        if(age < 6*60*60*1000){
+          STATS=parsed; delete STATS._fetchedAt;
+          statsLoaded=true; return;
+        }
+      }
+    }catch(e){}
+  }
   for(const t of TEAMS){
     STATS[t.a]={wins:0,losses:0,winPct:t.p/162,l10W:5,l10L:5,streak:"",gamesPlayed:0,
                 homeW:0,homeL:0,awayW:0,awayL:0,liveTier:t.tier};
@@ -555,36 +645,52 @@ async function fetchStats(force=false){
     }
   }
   parse(alData);parse(nlData);
-  try{sessionStorage.setItem(STK,JSON.stringify(STATS));}catch(e){}
+  try{const toCache=Object.assign({_fetchedAt:Date.now()},STATS);sessionStorage.setItem(STK,JSON.stringify(toCache));}catch(e){}
   statsLoaded=true;
 }
 
 // ─── CONFIDENCE ────────────────────────────────────────────────────────────────
+// Bayesian blend: treat preseason projection as a prior worth ~20 "pseudo-games".
+// This means early results register immediately but don't fully override until
+// a large sample accumulates. The prior never fully disappears — it contributes
+// ~11% at 162 GP, ~50% at 20 GP, ~77% at 6 GP (end of week 1).
+const PRIOR_STRENGTH = 20; // pseudo-games worth of preseason confidence
+
+function bayesianWinPct(abbr){
+  const t=TM[abbr];
+  const st=STATS[abbr];
+  const priorWP=t.p/162;
+  const priorWins=priorWP*PRIOR_STRENGTH;
+  const actualWins=st?.wins||0;
+  const gp=st?.gamesPlayed||0;
+  return(actualWins+priorWins)/(gp+PRIOR_STRENGTH);
+}
+
 function calcConf(abbr,wkEntry){
   const t=TM[abbr];if(!t)return 65;
   const opps=wkEntry?.opps||[];if(!opps.length)return 65;
-  const my=STATS[abbr]||{winPct:t.p/162,l10W:5,l10L:5,gamesPlayed:0,liveTier:t.tier};
-  const gp=my.gamesPlayed;
-  const blend=Math.min(gp/60,1);
-  const myWP=blend*my.winPct+(1-blend)*(t.p/162);
+  const my=STATS[abbr]||{wins:0,l10W:5,l10L:5,gamesPlayed:0,liveTier:t.tier};
+  const myWP=bayesianWinPct(abbr);
   const awayOpps=wkEntry?.awayOpps||[];
   let tot=0;
   for(const o of opps){
     const ot=TM[o];
-    const os=STATS[o]||{winPct:ot?ot.p/162:.5,gamesPlayed:0};
-    const ob=Math.min(os.gamesPlayed/60,1);
-    const oWP=ob*os.winPct+(1-ob)*(ot?ot.p/162:.5);
+    const oWP=bayesianWinPct(o);
     const a=myWP,b=oWP;
+    // Log5 win probability
     let p=(a-a*b)/(a+b-2*a*b+1e-9);
     p=Math.max(.28,Math.min(.82,p));
+    // Home/away edge (~54% home win rate in MLB)
     p=awayOpps.includes(o)?p-.04:p+.04;
     tot+=Math.max(.25,Math.min(.85,p));
   }
   let c=(tot/opps.length)*100;
+  // Road trip / home stand modifiers
   const allAway=opps.every(o=>awayOpps.includes(o));
   const allHome=opps.every(o=>!awayOpps.includes(o));
   if(allAway&&opps.length>=2)c-=3;
   if(allHome&&opps.length>=2)c+=2;
+  // Recent form: L10 above/below .500 adds up to ±4 pts
   const l10d=(my.l10W-my.l10L);
   c+=l10d*0.4;
   return Math.max(20,Math.min(93,Math.round(c)));
@@ -619,12 +725,138 @@ function setStatus(s,txt){
 let picks={},used=new Set();
 function rebu(){used=new Set(Object.values(picks));}
 function savePicks(){try{localStorage.setItem("bcwk_2026_v5",JSON.stringify(picks));}catch(e){} rebu();renderAll();burl();}
+// Default seeded picks: Wk1=MIL, Wk2=ATL, Wk3=CIN, Wk4=TB, Wk5=no pick, Wk6=AZ, Wk7=CLE
+const SEEDED_PICKS={"1":"MIL","2":"ATL","3":"CIN","4":"TB","6":"AZ","7":"CLE"};
+
 function loadPicks(){
   try{const h=location.hash.slice(1);if(h){picks=JSON.parse(atob(h));rebu();return;}}catch(e){}
-  try{const s=localStorage.getItem("bcwk_2026_v5");if(s)picks=JSON.parse(s);}catch(e){}
+  try{const s=localStorage.getItem("bcwk_2026_v5");if(s){picks=JSON.parse(s);rebu();return;}}catch(e){}
+  // No saved picks — apply seeded picks as starting point
+  picks=Object.assign({},SEEDED_PICKS);
   rebu();
 }
 function toggle(w,a){picks[w]===a?delete picks[w]:picks[w]=a;savePicks();}
+
+// ─── SCHEDULING CONTEXT ────────────────────────────────────────────────────────
+// Returns array of tag objects {cls, label} describing a team's scheduling situation
+// for a given week, looking at surrounding weeks for trip length context.
+function schedCtx(abbr, wk){
+  const tags=[];
+  const entry=S[wk]?.[abbr];
+  if(!entry)return tags;
+
+  const awayThis=entry.awayOpps||[];
+  const homeThis=entry.homeOpps||[];
+  const opps=entry.opps||[];
+  if(!opps.length)return tags;
+
+  const allAway=opps.length>0&&opps.every(o=>awayThis.includes(o));
+  const allHome=opps.length>0&&opps.every(o=>homeThis.includes(o));
+  const mixed=!allAway&&!allHome&&opps.length>1;
+
+  // Look back at prev week and forward to next week to measure trip length
+  function countConsecAway(startWk, dir){
+    // dir: -1=look back, +1=look forward
+    let count=0,w=startWk;
+    while(w>=1&&w<=26){
+      const e=S[w]?.[abbr];
+      if(!e||!e.opps||!e.opps.length)break;
+      const aw=e.awayOpps||[];
+      if(e.opps.every(o=>aw.includes(o)))count++;
+      else break;
+      w+=dir;
+    }
+    return count;
+  }
+  function countConsecHome(startWk, dir){
+    let count=0,w=startWk;
+    while(w>=1&&w<=26){
+      const e=S[w]?.[abbr];
+      if(!e||!e.opps||!e.opps.length)break;
+      const aw=e.awayOpps||[];
+      if(e.opps.every(o=>!aw.includes(o)))count++;
+      else break;
+      w+=dir;
+    }
+    return count;
+  }
+
+  if(allAway){
+    // Count how many consecutive away weeks including this one
+    const prevAway=countConsecAway(wk-1,-1);
+    const nextAway=countConsecAway(wk+1,+1);
+    const totalTrip=prevAway+1+nextAway;
+
+    if(totalTrip>=3){
+      tags.push({cls:"mod-long-road",label:`Road trip (${totalTrip}-wk)`});
+    } else if(prevAway===0){
+      // Just starting a road trip
+      tags.push({cls:"mod-road",label:"Road trip"});
+    } else {
+      tags.push({cls:"mod-road",label:`Road (${totalTrip}-wk)`});
+    }
+
+    // Came off a home stand?
+    const prevHome=countConsecHome(wk-1,-1);
+    if(prevHome>=2)tags.push({cls:"mod-back-road",label:`↑ ${prevHome}-wk home stand`});
+
+  } else if(allHome){
+    const prevHome=countConsecHome(wk-1,-1);
+    const nextHome=countConsecHome(wk+1,+1);
+    const totalStand=prevHome+1+nextHome;
+
+    if(totalStand>=3){
+      tags.push({cls:"mod-fresh-home",label:`Home stand (${totalStand}-wk)`});
+    } else if(prevHome===0){
+      // Just got back from road
+      const prevAway=countConsecAway(wk-1,-1);
+      if(prevAway>=2)tags.push({cls:"mod-fresh-home",label:`↓ ${prevAway}-wk road trip done`});
+      else tags.push({cls:"mod-home",label:"Home"});
+    } else {
+      tags.push({cls:"mod-home",label:`Home (${totalStand}-wk)`});
+    }
+
+  } else if(mixed){
+    tags.push({cls:"mod-tag",label:"Split week"});
+  }
+
+  return tags;
+}
+
+// ─── OPPONENT DETAIL ROWS ─────────────────────────────────────────────────────
+// For each opponent, show their record/L10/streak and their own scheduling context
+function buildOppDetailHtml(opps, wk){
+  if(!opps||!opps.length)return"";
+  const rows=opps.map(o=>{
+    const st=STATS[o];
+    const oTeam=TM[o];if(!oTeam)return"";
+
+    // Record string
+    let recStr="";
+    if(st&&st.gamesPlayed>0){
+      const l10p=st.l10W/(st.l10W+st.l10L||1);
+      const hot=l10p>=.7,cold=l10p<=.3;
+      const col=hot?"color:var(--grn)":cold?"color:var(--red)":"color:var(--txt)";
+      const streak=st.streak?` <span style="color:var(--mut)">·</span> <span style="color:${st.streak[0]==="W"?"var(--grn)":"var(--red)"}">${st.streak}</span>`:"";
+      recStr=`<span style="${col}">${st.wins}-${st.losses}</span> <span style="color:var(--mut)">·</span> L10 <span style="${col}">${st.l10W}-${st.l10L}</span>${streak}`;
+    } else {
+      recStr=`<span style="color:var(--mut);font-style:italic">Proj ${oTeam.p}W</span>`;
+    }
+
+    // Their scheduling context
+    const ctx=schedCtx(o,wk);
+    const ctxStr=ctx.length
+      ? ctx.map(t=>`<span class="mod-tag ${t.cls}" style="padding:1px 4px;font-size:8px">${t.label}</span>`).join("")
+      : "";
+
+    return`<div class="opp-detail-row">
+      <span class="opp-detail-name">${oTeam.n}</span>
+      <span class="opp-detail-rec">${recStr}</span>
+      <span class="opp-detail-sched">${ctxStr}</span>
+    </div>`;
+  }).join("");
+  return`<div class="opp-details">${rows}</div>`;
+}
 
 // ─── PITCHER HTML ──────────────────────────────────────────────────────────────
 const MO=["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -656,11 +888,29 @@ function renderLivePanel(){
   const panel=document.getElementById("livePanel");if(!panel)return;
   let spAnn=0,spTot=0;
   for(const t of TEAMS){const gs=Object.values(S[cw]?.[t.a]?.games||{});spTot+=gs.length;spAnn+=gs.filter(g=>g.mySpName).length;}
-  const topGP=Math.max(...Object.values(STATS).map(s=>s.gamesPlayed),0);
-  const src=topGP>=20?"Live standings":"Pre-season projections";
+
+  // Bayesian blend weight: how much are live results vs preseason driving things?
+  const topGP=Math.max(...Object.values(STATS).map(s=>s.gamesPlayed||0),0);
+  const liveWeight=Math.round((topGP/(topGP+PRIOR_STRENGTH))*100);
+  const preWeight=100-liveWeight;
+
+  // Cache age
+  let cacheAgeStr="fresh";
+  try{
+    const c=sessionStorage.getItem(STK);
+    if(c){
+      const age=Date.now()-(JSON.parse(c)._fetchedAt||0);
+      const mins=Math.floor(age/60000);
+      cacheAgeStr=mins<2?"just now":mins<60?`${mins}m ago`:`${Math.floor(mins/60)}h ago`;
+    }
+  }catch(e){}
+
   panel.innerHTML=`<div class="live-panel">
     <div class="lp-card"><b>📅 Current week</b>${cw===0?`<span class="val">Season starts Mar 30</span>`:`<span class="live">Wk ${cw} — ${WK_LABEL[cw]}</span>`}</div>
-    <div class="lp-card"><b>📊 Confidence</b><span class="val">${src}</span><br><span style="font-size:10px">${topGP>0?`${topGP} GP played`:"No games yet"}</span></div>
+    <div class="lp-card"><b>📊 Confidence blend</b>
+      <span class="${topGP>0?"live":"val"}">${liveWeight}% live · ${preWeight}% preseason</span><br>
+      <span style="font-size:10px">${topGP} GP played · standings ${cacheAgeStr} · auto-refreshes every 6h</span>
+    </div>
     <div class="lp-card"><b>⚾ Starters (Wk ${cw||"—"})</b><span class="${spAnn>0?"live":"val"}">${spAnn}/${spTot} announced</span></div>
   </div>`;
 }
@@ -687,9 +937,12 @@ function render(){
   const sf=document.getElementById("sf").value;
   const weeks=wf==="all"?Array.from({length:26},(_,i)=>i+1):[+wf];
   const cw=currentWeek();
+  // "upcoming" = current week and later only; skip past weeks entirely
+  const showPast = sf==="all";
   let html="";
   for(const wk of weeks){
     const isPast=cw>0&&wk<cw,isCur=wk===cw;
+    if(isPast && !showPast) continue;
     let entries=TEAMS.map(t=>{
       const we=S[wk]?.[t.a];
       return{abbr:t.a,team:t,wkEntry:we,opps:we?.opps||[],conf:calcConf(t.a,we)};
@@ -710,7 +963,15 @@ function render(){
         :e.opps.map(o=>`<span class="oc ${ocCls(o)}">${awayOpps.includes(o)?`<span class="at-sym">@</span> `:""}${TM[o]?.n||o}</span>`).join("");
       const allAway=e.opps.length>0&&e.opps.every(o=>awayOpps.includes(o));
       const allHome=e.opps.length>0&&e.opps.every(o=>!awayOpps.includes(o));
-      const modRow=(allAway||allHome)?`<div class="mod-row">${allAway?`<span class="mod-tag mod-road">Full road trip −3%</span>`:""}${allHome?`<span class="mod-tag mod-home">Full home stand +2%</span>`:""}</div>`:"";
+
+      // Team's own scheduling context tags
+      const myCtx=schedCtx(e.abbr,wk);
+      const modRow=myCtx.length
+        ?`<div class="mod-row">${myCtx.map(t=>`<span class="mod-tag ${t.cls}">${t.label}</span>`).join("")}</div>`
+        :"";
+
+      // Opponent detail rows: record + L10 + streak + their scheduling context
+      const oppDetails=buildOppDetailHtml(e.opps,wk);
       let recBadge="";
       if(st&&st.gamesPlayed>0){
         const l10p=st.l10W/(st.l10W+st.l10L||1);
@@ -725,6 +986,7 @@ function render(){
         ${recBadge}
         <div class="opprow">${oppChips}</div>
         ${modRow}
+        ${oppDetails}
         ${buildPitcherHtml(e.abbr,wk)}
         <div class="badges"><span class="pill ${TC[liveTier]}">${TL[liveTier]}</span></div>
         <div class="cb"><div class="cbar"><div class="cfill" style="width:${c}%;background:${ccol(c)}"></div></div><div class="conf-num" style="color:${ccol(c)}">${c}%</div></div>
@@ -815,14 +1077,117 @@ function renderRankings(){
 // ─── RENDER ALL ────────────────────────────────────────────────────────────────
 function renderAll(){renderLivePanel();renderMet();render();}
 
-// ─── TABS ──────────────────────────────────────────────────────────────────────
+// ─── TEAM OUTLOOK ──────────────────────────────────────────────────────────────
+function renderOutlook(){
+  const abbr = document.getElementById("outlookTeam").value;
+  const board = document.getElementById("outlookBoard");
+  const usedEl = document.getElementById("outlookUsed");
+
+  if(!abbr){ board.innerHTML=""; usedEl.textContent=""; return; }
+
+  const t = TM[abbr];
+  const st = STATS[abbr];
+  const isUsed = used.has(abbr);
+  const cw = currentWeek();
+
+  // Status line
+  let statusParts = [];
+  if(st?.gamesPlayed>0) statusParts.push(`${st.wins}-${st.losses}`);
+  if(st?.streak) statusParts.push(st.streak[0]==="W"?`<span style="color:var(--grn)">${st.streak}</span>`:`<span style="color:var(--red)">${st.streak}</span>`);
+  if(isUsed){
+    const pickedWk = Object.entries(picks).find(([,a])=>a===abbr)?.[0];
+    usedEl.innerHTML = `<span style="color:var(--gold)">✓ Picked week ${pickedWk}</span>${statusParts.length?" · "+statusParts.join(" · "):""}`;
+  } else {
+    usedEl.innerHTML = statusParts.join(" · ");
+  }
+
+  // Build rows for remaining weeks (current + future)
+  let rows = "";
+  let hasAnyRow = false;
+
+  for(let wk=1; wk<=26; wk++){
+    const isPast = cw>0 && wk<cw;
+    const isCur  = wk===cw;
+    const wkEntry = S[wk]?.[abbr];
+    const opps = wkEntry?.opps || [];
+    const awayOpps = wkEntry?.awayOpps || [];
+    const conf = calcConf(abbr, wkEntry);
+    const isOurPick = picks[wk]===abbr;
+    const weekUsed = !!picks[wk] && !isOurPick; // we picked someone else this week
+
+    // Opponent chips
+    const oppChips = opps.length===0
+      ? `<span style="font-size:10px;color:var(--mut);font-style:italic">TBD</span>`
+      : opps.map(o=>{
+          const isAway = awayOpps.includes(o);
+          const cls = ocCls(o);
+          const ot = TM[o];
+          return `<span class="oc ${cls}" style="font-size:9px">${isAway?'<span class="at-sym">@</span> ':""}${ot?.n||o}</span>`;
+        }).join("");
+
+    // Scheduling context tags
+    const ctx = schedCtx(abbr, wk);
+    const ctxTags = ctx.map(c=>`<span class="mod-tag ${c.cls}" style="font-size:8px;padding:1px 4px">${c.label}</span>`).join("");
+
+    // Opponent records snippet (compact: just W-L for each)
+    const oppRecs = opps.map(o=>{
+      const os = STATS[o];
+      if(!os||!os.gamesPlayed) return "";
+      const l10p = os.l10W/(os.l10W+os.l10L||1);
+      const col = l10p>=.7?"var(--grn)":l10p<=.3?"var(--red)":"var(--mut)";
+      const ot = TM[o];
+      return `<span style="font-size:9px;color:${col}">${ot?.n||o} ${os.wins}-${os.losses}${os.streak?` ${os.streak}`:""}</span>`;
+    }).filter(Boolean).join(" · ");
+
+    const rowCls = isPast?"style='opacity:.25;pointer-events:none'":isCur?"cur-wk":isOurPick?"picked-wk":"";
+
+    hasAnyRow = true;
+    rows += `<tr ${rowCls?`class="${rowCls}"`:""}${isPast?` style="opacity:.25"`:"" }>
+      <td>
+        <span class="ow-wk ${isCur||isOurPick?"gold":""}">${isCur?"▶ ":""}Wk ${wk}${isOurPick?" ✓":""}</span>
+        <span class="ow-date">${WK_LABEL[wk]||""}</span>
+      </td>
+      <td>
+        <div class="ow-opp">${oppChips}</div>
+        ${oppRecs?`<div style="margin-top:3px">${oppRecs}</div>`:""}
+      </td>
+      <td><div class="ow-sched">${ctxTags||'<span style="font-size:9px;color:rgba(122,128,153,.3)">—</span>'}</div></td>
+      <td>
+        <div class="ow-bar-wrap"><div class="ow-bar-fill" style="width:${conf}%;background:${ccol(conf)}"></div></div>
+      </td>
+      <td><span class="ow-conf" style="color:${ccol(conf)}">${conf}%</span></td>
+      <td class="ow-pick-icon">${isOurPick?"✓":isPast?"":weekUsed?`<span style="color:var(--mut);font-size:10px">—</span>`:`<button style="font-size:10px;padding:3px 8px;border-radius:5px;border:1px solid var(--bdr2);background:transparent;color:var(--mut);cursor:pointer;font-family:'DM Sans',sans-serif" onclick="toggle(${wk},'${abbr}');renderOutlook()">Pick</button>`}</td>
+    </tr>`;
+  }
+
+  if(!hasAnyRow){
+    board.innerHTML=`<div style="color:var(--mut);font-size:13px;padding:20px 0">No schedule data loaded yet.</div>`;
+    return;
+  }
+
+  board.innerHTML=`
+  <div style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden">
+    <table class="outlook-table">
+      <thead><tr>
+        <th>Week</th>
+        <th>Opponents &amp; records</th>
+        <th>Schedule</th>
+        <th></th>
+        <th style="text-align:right">Conf</th>
+        <th></th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
 function sw(name){
-  document.querySelectorAll(".tab").forEach((t,i)=>t.classList.toggle("on",["s","p","o","r","h"][i]===name));
+  document.querySelectorAll(".tab").forEach((t,i)=>t.classList.toggle("on",["s","p","o","r","t","h"][i]===name));
   document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
   document.getElementById("panel-"+name).classList.add("active");
   if(name==="p")renderPicks();
   if(name==="o")renderOpt();
   if(name==="r")renderRankings();
+  if(name==="t")renderOutlook();
 }
 
 // ─── SHARE / EXPORT ────────────────────────────────────────────────────────────
@@ -849,6 +1214,18 @@ function finalizeLoad(){
   while(osel.options.length>1)osel.remove(1);
   [...oppSet].sort((a,b)=>(TM[a]?.n||a).localeCompare(TM[b]?.n||b)).forEach(op=>{
     const o=document.createElement("option");o.value=op;o.textContent=TM[op]?.n||op;osel.appendChild(o);
+  });
+  // Populate Team Outlook dropdown (sorted by preseason rank)
+  const otsel=document.getElementById("outlookTeam");
+  while(otsel.options.length>1)otsel.remove(1);
+  [...TEAMS].sort((a,b)=>b.p-a.p).forEach(t=>{
+    const o=document.createElement("option");
+    o.value=t.a;
+    const st=STATS[t.a];
+    const rec=st?.gamesPlayed>0?` (${st.wins}-${st.losses})`:"";
+    const usedMark=used.has(t.a)?" ✓":"";
+    o.textContent=`${t.n}${rec}${usedMark}`;
+    otsel.appendChild(o);
   });
   renderAll();renderRankings();
 }
