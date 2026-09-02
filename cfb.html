@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whizkid CFB Survivor 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --field:#0f2818;
+    --field2:#153a20;
+    --chalk:#f4f1e6;
+    --chalk-dim:#c9c4b3;
+    --gold:#d7a233;
+    --gold-bright:#f0c25e;
+    --brick:#9a3324;
+    --teal:#2c6e64;
+    --line:#2a4a35;
+    --danger:#c0392b;
+    --safe:#3f8f5f;
+    --warn:#d7a233;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--field); color:var(--chalk);
+    font-family:'Inter',sans-serif;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(244,241,230,0.025) 0 2px, transparent 2px 46px);
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:'Anton',sans-serif; font-weight:400; letter-spacing:0.5px;}
+  .yard-label{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:2px;}
+
+  header.top{
+    padding:18px 16px 14px; border-bottom:3px solid var(--gold);
+    background:linear-gradient(180deg, var(--field2), var(--field));
+    position:sticky; top:0; z-index:50;
+  }
+  header.top .brandrow{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  header.top h1{font-size:1.5rem; margin:0; color:var(--chalk);}
+  header.top h1 span{color:var(--gold-bright);}
+  .subtitle{font-size:0.72rem; color:var(--chalk-dim); margin-top:2px; font-family:'Oswald',sans-serif; letter-spacing:1.5px; text-transform:uppercase;}
+  .entry-picker{display:flex; align-items:center; gap:6px;}
+  select, button, input{
+    font-family:'Inter',sans-serif; border-radius:6px; border:1px solid var(--line);
+    background:#0d2015; color:var(--chalk); padding:7px 10px; font-size:0.85rem;
+  }
+  button{cursor:pointer; background:var(--teal); border-color:var(--teal); font-weight:600;}
+  button:hover{filter:brightness(1.15);}
+  button.ghost{background:transparent; border:1px solid var(--chalk-dim); color:var(--chalk-dim);}
+  button.gold{background:var(--gold); border-color:var(--gold); color:#1a1200;}
+  button.danger{background:var(--brick); border-color:var(--brick);}
+  button:disabled{opacity:0.4; cursor:not-allowed;}
+
+  nav.tabs{
+    display:flex; overflow-x:auto; gap:2px; padding:0 8px; background:#0a1a10;
+    border-bottom:1px solid var(--line); position:sticky; top:64px; z-index:49;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none;}
+  nav.tabs button.tabbtn{
+    background:none; border:none; border-radius:0; color:var(--chalk-dim);
+    padding:12px 14px; font-family:'Oswald',sans-serif; letter-spacing:1px; text-transform:uppercase;
+    font-size:0.78rem; white-space:nowrap; border-bottom:3px solid transparent;
+  }
+  nav.tabs button.tabbtn.active{color:var(--gold-bright); border-bottom-color:var(--gold-bright);}
+
+  main{padding:14px 12px 60px; max-width:960px; margin:0 auto;}
+  .card{
+    background:rgba(255,255,255,0.03); border:1px solid var(--line); border-radius:10px;
+    padding:12px; margin-bottom:12px;
+  }
+  .card h2{font-size:1.05rem; margin:0 0 8px; color:var(--gold-bright);}
+  .muted{color:var(--chalk-dim); font-size:0.8rem;}
+  .row{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .between{justify-content:space-between;}
+  .pill{
+    display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:20px;
+    font-size:0.7rem; font-weight:700; font-family:'Oswald',sans-serif; letter-spacing:0.5px;
+  }
+  .pill.rank{background:var(--gold); color:#1a1200;}
+  .pill.conf{background:var(--teal); color:#eafff9;}
+  .pill.used{background:var(--brick); color:#ffe9e5;}
+  .pill.live{background:var(--danger); color:#fff; animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+
+  .team-chip{display:flex; align-items:center; gap:6px;}
+  .team-chip img{width:22px; height:22px; object-fit:contain;}
+
+  table{width:100%; border-collapse:collapse; font-size:0.82rem;}
+  th,td{padding:6px 6px; text-align:left; border-bottom:1px solid var(--line);}
+  th{color:var(--chalk-dim); font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:0.68rem; letter-spacing:1px;}
+  tr.usedrow{opacity:0.45;}
+  tr.pickedrow{background:rgba(215,162,51,0.12);}
+
+  .week-block{margin-bottom:14px;}
+  .week-head{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;
+    font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:1px; font-size:0.8rem; color:var(--gold-bright);
+  }
+  .game-row{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:8px 8px; border-radius:8px; background:rgba(0,0,0,0.18); margin-bottom:5px; font-size:0.82rem;
+  }
+  .game-row.taken{border:1.5px solid var(--gold); background:rgba(215,162,51,0.1);}
+  .matchup{display:flex; align-items:center; gap:6px; flex:1; min-width:0;}
+  .matchup img{width:20px; height:20px; object-fit:contain; flex-shrink:0;}
+  .vs{color:var(--chalk-dim); font-size:0.7rem;}
+  .confbadge{font-size:0.68rem; padding:2px 6px; border-radius:10px; font-weight:700;}
+  .conf-high{background:rgba(63,143,95,0.25); color:#8fe0ab;}
+  .conf-mid{background:rgba(215,162,51,0.25); color:var(--gold-bright);}
+  .conf-low{background:rgba(192,57,43,0.25); color:#ff9d8f;}
+
+  .game-row-2{
+    border-radius:8px; background:rgba(0,0,0,0.18); margin-bottom:6px; padding:8px 8px; font-size:0.82rem;
+  }
+  .game-meta{font-size:0.68rem; margin-bottom:4px;}
+  .game-sides{display:flex; flex-direction:column; gap:4px;}
+  .side{
+    display:flex; align-items:center; gap:8px; padding:5px 6px; border-radius:6px;
+    background:rgba(255,255,255,0.02);
+  }
+  .side.side-picked{border:1.5px solid var(--gold); background:rgba(215,162,51,0.12);}
+  .side.side-nopick{opacity:0.55;}
+  .side-team{display:flex; align-items:center; gap:6px; flex:1; min-width:0;}
+  .side-team img{width:20px; height:20px; object-fit:contain; flex-shrink:0;}
+  .side-name{font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .side .confbadge{flex-shrink:0;}
+  .side button, .side .muted{flex-shrink:0;}
+  .ml-tag{
+    flex-shrink:0; font-size:0.68rem; font-family:'Oswald',sans-serif; letter-spacing:0.5px;
+    color:var(--chalk-dim); background:rgba(255,255,255,0.06); padding:2px 6px; border-radius:6px;
+  }
+
+  .grid-strategy{overflow-x:auto;}
+  .grid-strategy table{min-width:700px;}
+  .grid-strategy td.usedcell{background:rgba(192,57,43,0.18); color:#ff9d8f; text-align:center;}
+  .grid-strategy td.availcell{text-align:center; color:var(--safe); font-weight:700;}
+  .grid-strategy td.byecell{text-align:center; color:var(--chalk-dim);}
+
+  .tier-block{margin-bottom:10px;}
+  .tier-title{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:1px; font-size:0.75rem; color:var(--gold-bright); margin-bottom:4px;}
+
+  .stat-strip{display:flex; gap:8px; overflow-x:auto; margin-bottom:10px;}
+  .stat-box{background:rgba(0,0,0,0.22); border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-width:100px; text-align:center;}
+  .stat-box .num{font-family:'Anton',sans-serif; font-size:1.4rem; color:var(--gold-bright);}
+  .stat-box .lbl{font-size:0.62rem; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:1px;}
+
+  .loading{text-align:center; padding:40px 10px; color:var(--chalk-dim);}
+  .spinner{width:34px; height:34px; border:3px solid var(--line); border-top-color:var(--gold); border-radius:50%; margin:0 auto 12px; animation:spin 0.9s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .toast{
+    position:fixed; bottom:16px; left:50%; transform:translateX(-50%);
+    background:var(--gold); color:#1a1200; padding:10px 18px; border-radius:20px;
+    font-weight:700; font-size:0.85rem; z-index:100; box-shadow:0 4px 14px rgba(0,0,0,0.4);
+  }
+  code{background:rgba(0,0,0,0.3); padding:1px 5px; border-radius:4px; font-size:0.78rem;}
+  a{color:var(--gold-bright);}
+  input[type=text]{width:100%;}
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:200; padding:16px;}
+  .modal{background:var(--field2); border:1px solid var(--gold); border-radius:12px; padding:18px; max-width:400px; width:100%;}
+  .close-x{float:right; cursor:pointer; color:var(--chalk-dim);}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brandrow">
+    <div>
+      <h1>WHIZKID <span>CFB SURVIVOR</span></h1>
+      <div class="subtitle" id="lastUpdated">2026 Season · Loading live data&hellip;</div>
+    </div>
+    <div class="entry-picker">
+      <select id="entrySelect"></select>
+      <button class="ghost" id="manageEntriesBtn" title="Manage entries">⚙</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabsNav">
+  <button class="tabbtn active" data-tab="board">Strategy Board</button>
+  <button class="tabbtn" data-tab="picks">Our Picks</button>
+  <button class="tabbtn" data-tab="optimizer">Optimizer</button>
+  <button class="tabbtn" data-tab="rankings">Power Rankings</button>
+  <button class="tabbtn" data-tab="outlook">Team Outlook</button>
+  <button class="tabbtn" data-tab="host">How to Host</button>
+</nav>
+
+<main id="mainContent">
+  <div class="loading">
+    <div class="spinner"></div>
+    <div>Pulling AP Top 25, conference rosters, and the live schedule from ESPN&hellip;</div>
+  </div>
+</main>
+
+<div id="toastHost"></div>
+<div id="modalHost"></div>
+
+<script>
+/* ============================================================
+   WHIZKID CFB SURVIVOR 2026 — single-file dashboard
+   Live data: ESPN college football public endpoints
+   Pool: AP Top 25 + ACC, Big 12, Big Ten, SEC, Mountain West
+   ============================================================ */
+
+const CONF_GROUPS = { 1:'ACC', 4:'Big 12', 5:'Big Ten', 8:'SEC', 17:'Mountain West' };
+const SEASON_YEAR = 2026;
+
+// Exact contest schedule pulled from Splash Sports "Team Survivor" (contest_01KZ2BRC218RNJPW9S2M49601F)
+// Each week's slate window (first kickoff, per the contest page) — used for the ESPN odds/score lookup range.
+const SPLASH_WEEK_WINDOWS = {
+  1:{start:'2026-09-03', end:'2026-09-08'}, 2:{start:'2026-09-11', end:'2026-09-13'},
+  3:{start:'2026-09-17', end:'2026-09-20'}, 4:{start:'2026-09-24', end:'2026-09-27'},
+  5:{start:'2026-10-01', end:'2026-10-04'}, 6:{start:'2026-10-06', end:'2026-10-11'},
+  7:{start:'2026-10-13', end:'2026-10-18'}, 8:{start:'2026-10-20', end:'2026-10-25'},
+  9:{start:'2026-10-27', end:'2026-11-01'}, 10:{start:'2026-11-03', end:'2026-11-08'},
+  11:{start:'2026-11-10', end:'2026-11-15'}, 12:{start:'2026-11-17', end:'2026-11-22'},
+  13:{start:'2026-11-24', end:'2026-11-28'}
+};
+const SPLASH_RAW = {
+1:"UMass@Rutgers,Akron@Wake Forest,Colorado@Georgia Tech,UAB@Illinois,San Jose State@Eastern Michigan,UTEP@Oklahoma,Toledo@Michigan State,Fresno State@USC,Miami (FL)@Stanford,North Texas@Indiana,Coastal Carolina@West Virginia,Ohio@Nebraska,Oregon State@Houston,East Carolina@Alabama,Liberty@James Madison,Miami (OH)@Pittsburgh,Ball State@Ohio State,Kent State@South Carolina,Marshall@Penn State,Boston College@Cincinnati,Texas State@Texas,Boise State@Oregon,Tulane@Duke,Baylor@Auburn,Oklahoma State@Tulsa,Northern Illinois@Iowa,Wyoming@Colorado State,Florida International@South Florida,Sam Houston@Troy,Missouri State@Texas A&M,Arkansas State@Memphis,Clemson@LSU,Louisiana-Monroe@Mississippi State,Western Michigan@Michigan,Florida Atlantic@Florida,Central Michigan@New Mexico,UNLV@Hawai'i,UCLA@California,Western Kentucky@Nevada,Washington State@Washington,Wisconsin@Notre Dame,Louisville@Ole Miss,SMU@Florida State",
+2:"Rutgers@Boston College,Missouri@Kansas,Oklahoma@Michigan,Old Dominion@Virginia Tech,Washington State@Kansas State,Oregon@Oklahoma State,Appalachian State@East Carolina,Arizona State@Texas A&M,Wake Forest@Purdue,South Florida@Army,Penn State@Temple,Western Kentucky@Georgia,Mississippi State@Minnesota,Maryland@UConn,Eastern Michigan@Michigan State,UCF@Pittsburgh,Arizona@BYU,California@Syracuse,Louisiana-Monroe@UAB,Rice@Notre Dame,Duke@Illinois,Alabama@Kentucky,Utah State@Washington,UTSA@Texas State,UNLV@North Texas,Delaware@Vanderbilt,Buffalo@Florida International,Memphis@Boise State,Jacksonville State@Ohio,South Alabama@Tulane,Tulsa@Sam Houston,Middle Tennessee@Marshall,Georgia State@Kennesaw State,Tennessee@Georgia Tech,Bowling Green@Nebraska,San Diego State@UCLA,Navy@Florida Atlantic,Georgia Southern@Clemson,Iowa State@Iowa,Texas Tech@Oregon State,Louisiana Tech@LSU,Ohio State@Texas,Charlotte@Ole Miss,Southern Miss@Auburn,North Dakota State@Air Force,Arkansas@Utah,Sacramento State@Fresno State,Louisiana@USC,New Mexico State@Hawai'i",
+3:"Syracuse@Pittsburgh,Miami (FL)@Wake Forest,Houston@Texas Tech,Coastal Carolina@Delaware,North Texas@Texas State,Georgia@Arkansas,Tulane@Kansas State,Akron@Minnesota,North Carolina@Clemson,Kent State@Ohio State,Bowling Green@Iowa State,Arizona State@Kansas,Buffalo@Penn State,Eastern Michigan@Wisconsin,NC State@Vanderbilt,Wyoming@Central Michigan,Temple@Toledo,Florida State@Alabama,Miami (OH)@Cincinnati,UTEP@Michigan,Kentucky@Texas A&M,Utah State@Utah,USC@Rutgers,SMU@Louisville,Western Kentucky@Indiana,Stanford@Duke,Louisiana Tech@Baylor,Ball State@Liberty,Mississippi State@South Carolina,Charlotte@Appalachian State,East Carolina@Old Dominion,Florida International@Florida Atlantic,Marshall@Missouri State,Ohio@South Alabama,Western Michigan@Rice,Troy@Missouri,UConn@Southern Miss,Nevada@Middle Tennessee,Georgia Southern@Jacksonville State,Florida@Auburn,Georgia State@UCF,Virginia Tech@Maryland,BYU@Colorado State,LSU@Ole Miss,West Virginia@Virginia,New Mexico@Oklahoma,Colorado@Northwestern,Michigan State@Notre Dame,Kennesaw State@Tennessee,Arkansas State@TCU,UTSA@Texas,UAB@Louisiana,James Madison@San Diego State,Northern Illinois@Arizona,North Dakota State@Sacramento State,Purdue@UCLA,Fresno State@San Jose State",
+4:"Liberty@Coastal Carolina,Army@Temple,Navy@UAB,Northwestern@Indiana,Clemson@California,Texas@Tennessee,South Alabama@Kentucky,Ball State@Kent State,Appalachian State@NC State,Air Force@Nevada,Oklahoma State@West Virginia,Oregon@USC,Notre Dame@Purdue,UConn@Miami (OH),Southern Miss@Tulane,Illinois@Ohio State,UNLV@Akron,Utah@Iowa State,Nebraska@Michigan State,Kansas State@Cincinnati,Houston@Georgia Southern,Ole Miss@Florida,Iowa@Michigan,Wake Forest@Louisville,San Diego State@Toledo,Colorado State@UTSA,TCU@UCF,Florida Atlantic@Louisiana-Monroe,Sam Houston@Texas Tech,South Carolina@Alabama,Virginia Tech@Boston College,Louisiana@Charlotte,Missouri State@SMU,UMass@Sacramento State,Missouri@Mississippi State,Oklahoma@Georgia,Northern Illinois@Georgia State,Wisconsin@Penn State,Vanderbilt@Auburn,Colorado@Baylor,Texas A&M@LSU,UCLA@Maryland,Minnesota@Washington,Delaware@Virginia,James Madison@Old Dominion,Boise State@Western Michigan,Hawai'i@Wyoming,New Mexico@New Mexico State,South Florida@Bowling Green,Central Michigan@Miami (FL),Kennesaw State@Arkansas State,Middle Tennessee@Jacksonville State,Arizona@Washington State,Troy@Utah State,Tulsa@Arkansas,Oregon State@UTEP,Rice@Fresno State,Georgia Tech@Stanford",
+5:"Western Kentucky@New Mexico State,North Texas@Tulsa,Liberty@Delaware,Pittsburgh@Virginia Tech,Penn State@Northwestern,Syracuse@UConn,Navy@Air Force,Notre Dame@North Carolina,Bowling Green@Miami (OH),UCF@Houston,Western Michigan@Buffalo,Stanford@Wake Forest,Boston College@SMU,Toledo@Ball State,Baylor@Arizona State,Maryland@Nebraska,Michigan@Minnesota,Florida@Missouri,Army@Louisiana Tech,Auburn@Tennessee,Alabama@Mississippi State,Middle Tennessee@Kansas,UTSA@Rice,Old Dominion@Georgia State,Arkansas@Texas A&M,Arkansas State@Louisiana,Miami (FL)@Clemson,Michigan State@Wisconsin,Louisiana-Monroe@South Alabama,Washington@USC,Georgia Southern@Coastal Carolina,West Virginia@Iowa State,Eastern Michigan@UMass,Vanderbilt@Georgia,Marshall@James Madison,Louisville@NC State,Virginia@Florida State,Kentucky@South Carolina,Memphis@Charlotte,Temple@South Florida,Ohio State@Iowa,Purdue@Illinois,Texas Tech@Colorado,BYU@TCU,Ohio@Kent State,Cincinnati@Arizona,Akron@Central Michigan,California@UNLV,Wyoming@North Dakota State,UTEP@New Mexico,Oregon State@Colorado State,Utah State@Boise State,Indiana@Rutgers,Fresno State@Washington State,Texas State@San Diego State,San Jose State@Hawai'i",
+6:"Southern Miss@Troy,Jacksonville State@Kennesaw State,New Mexico State@Florida International,Sam Houston@Liberty,Missouri State@Western Kentucky,South Florida@UTSA,South Alabama@Arkansas State,Florida State@Louisville,Iowa@Washington,Wyoming@San Jose State,Washington State@Utah State,Iowa State@BYU,Tulane@Army,Louisiana@Louisiana Tech,Houston@Kansas State,Ball State@Northwestern,South Carolina@Florida,Georgia@Alabama,Virginia Tech@California,Central Michigan@Ohio,Tennessee@Arkansas,Old Dominion@Appalachian State,Duke@Georgia Tech,Rice@East Carolina,Charlotte@North Texas,Sacramento State@Bowling Green,Minnesota@Purdue,Buffalo@Toledo,UAB@Memphis,Wake Forest@NC State,Kansas@Utah,Ole Miss@Vanderbilt,Nevada@UTEP,Maryland@Ohio State,Illinois@Michigan State,Texas A&M@Missouri,Syracuse@Virginia,LSU@Kentucky,Kent State@Western Michigan,North Carolina@Pittsburgh,Coastal Carolina@Marshall,Hawai'i@Arizona State,Indiana@Nebraska,UCLA@Oregon,UConn@Temple,James Madison@Georgia Southern,Miami (OH)@UMass,UCF@Oklahoma State,Arizona@West Virginia,Stanford@Notre Dame,Eastern Michigan@Akron,Tulsa@Navy,Texas@Oklahoma,San Diego State@Oregon State,North Dakota State@UNLV,Air Force@Northern Illinois,USC@Penn State,Boise State@Fresno State",
+7:"Delaware@Middle Tennessee,Florida International@Jacksonville State,Kennesaw State@Missouri State,Western Kentucky@Sam Houston,Georgia Southern@Old Dominion,East Carolina@UAB,Colorado State@Texas State,Memphis@Tulane,Washington@Purdue,Appalachian State@Coastal Carolina,Florida Atlantic@Army,Missouri@Ole Miss,Louisiana Tech@Louisiana-Monroe,Penn State@Michigan,Pittsburgh@Boston College,Tulsa@Rice,North Carolina@Duke,Wisconsin@UCLA,Utah@Colorado,Arkansas@Vanderbilt,Georgia Tech@Virginia Tech,Charlotte@Temple,TCU@Baylor,Wake Forest@California,Arkansas State@Southern Miss,Florida State@Miami (FL),Notre Dame@BYU,Troy@Louisiana,Toledo@Eastern Michigan,Florida@Texas,Ball State@Bowling Green,Nebraska@Oregon,Arizona State@Texas Tech,Virginia@SMU,Akron@Miami (OH),Kansas@Kansas State,Ohio State@Indiana,Western Michigan@Central Michigan,Georgia State@James Madison,New Mexico@Hawai'i,Auburn@Georgia,Navy@UTSA,Louisville@Syracuse,UMass@Buffalo,Northwestern@Michigan State,Kent State@South Florida,Ohio@Sacramento State,Oklahoma State@Houston,Cincinnati@West Virginia,Alabama@Tennessee,Kentucky@Oklahoma,Rutgers@Maryland,Mississippi State@LSU,Northern Illinois@Wyoming,UNLV@Air Force,Washington State@Oregon State,Nevada@North Dakota State,San Jose State@UTEP,Fresno State@San Diego State",
+8:"Middle Tennessee@Florida International,Missouri State@Delaware,South Alabama@Marshall,New Mexico State@Sam Houston,Liberty@Kennesaw State,James Madison@Appalachian State,East Carolina@Memphis,Duke@Virginia,UMass@UConn,Army@Tulsa,Air Force@Wyoming,NC State@Stanford,LSU@Auburn,Texas A&M@Alabama,USC@Wisconsin,Rice@Florida Atlantic,Eastern Michigan@Ohio,Indiana@Michigan,Louisiana-Monroe@Troy,UTSA@Tulane,Tennessee@South Carolina,Michigan State@UCLA,Baylor@Kansas,Virginia Tech@Clemson,Rutgers@Northwestern,Texas Tech@Cincinnati,Akron@Kent State,Boston College@Georgia Tech,California@SMU,Sacramento State@Ball State,Kansas State@Arizona State,Miami (OH)@Central Michigan,Colorado@Oklahoma State,Louisiana@Southern Miss,BYU@UCF,Ole Miss@Texas,Oklahoma@Mississippi State,Iowa State@Arizona,Vanderbilt@Kentucky,Houston@Utah,Oregon@Illinois,Syracuse@North Carolina,Old Dominion@Louisiana Tech,Bowling Green@Buffalo,West Virginia@TCU,Western Michigan@Toledo,Pittsburgh@Miami (FL),Iowa@Minnesota,Hawai'i@Northern Illinois,North Texas@Navy,San Jose State@Nevada,Boise State@Washington State,San Diego State@Colorado State,Georgia State@Arkansas State,Utah State@Texas State,North Dakota State@New Mexico",
+9:"Delaware@Western Kentucky,Sam Houston@Missouri State,Kennesaw State@Middle Tennessee,Jacksonville State@New Mexico State,Troy@James Madison,Florida Atlantic@North Texas,Tulane@Charlotte,Baylor@UCF,Kent State@Sacramento State,Notre Dame@Navy,Bowling Green@Western Michigan,Boston College@Duke,California@NC State,Arizona State@BYU,Kansas@TCU,Oklahoma State@Iowa State,South Carolina@Oklahoma,UAB@South Florida,Missouri@Arkansas,Auburn@Ole Miss,Northwestern@Oregon,Kansas State@Colorado,Ohio State@USC,Virginia@Wake Forest,Michigan@Rutgers,Mississippi State@Texas,Appalachian State@Georgia Southern,New Mexico@San Jose State,Illinois@Maryland,Nevada@UCLA,Stanford@Louisville,Coastal Carolina@Georgia State,Southern Miss@Louisiana-Monroe,Temple@East Carolina,Miami (FL)@North Carolina,Georgia Tech@Pittsburgh,Louisiana Tech@South Alabama,Army@Memphis,Purdue@Penn State,Clemson@Florida State,Arizona@Texas Tech,Minnesota@Indiana,Utah@Cincinnati,Washington@Nebraska,SMU@Syracuse,Marshall@Old Dominion,Wisconsin@Iowa,UConn@Air Force,Florida International@Liberty,Florida@Georgia,Colorado State@Utah State,UTEP@North Dakota State,Washington State@San Diego State,Texas State@Boise State,Northern Illinois@UNLV,Oregon State@Fresno State",
+10:"Buffalo@Miami (OH),Ohio@Akron,Ball State@UMass,Central Michigan@Eastern Michigan,Toledo@Sacramento State,UTSA@Florida Atlantic,James Madison@Southern Miss,Virginia Tech@SMU,South Florida@East Carolina,Nebraska@Illinois,New Mexico@Nevada,TCU@Arizona,North Carolina@UConn,Florida State@Boston College,Louisiana Tech@Troy,UCLA@Minnesota,Clemson@Syracuse,Rutgers@Wisconsin,BYU@Utah,Cincinnati@Houston,UCF@Kansas,Rice@North Texas,Colorado@Arizona State,Duke@NC State,South Alabama@Louisiana,Georgia State@Appalachian State,Kentucky@Tennessee,Marshall@Georgia Southern,Oregon@Ohio State,Iowa@Northwestern,Georgia@Ole Miss,Arkansas@Auburn,Michigan State@Michigan,Charlotte@UAB,Vanderbilt@Mississippi State,West Virginia@Texas Tech,Maryland@Purdue,Oklahoma@Florida,Old Dominion@Coastal Carolina,Iowa State@Baylor,Northern Illinois@San Jose State,Alabama@LSU,Penn State@Washington,Louisville@Georgia Tech,Oklahoma State@Kansas State,Texas@Missouri,Tulsa@Tulane,Texas A&M@South Carolina,Hawai'i@UTEP,Louisiana-Monroe@Arkansas State,Delaware@Kennesaw State,Western Kentucky@Middle Tennessee,Temple@Navy,Missouri State@Florida International,Liberty@New Mexico State,Boise State@Colorado State,Sam Houston@Jacksonville State,Miami (FL)@Notre Dame,Air Force@Army,Fresno State@Utah State,Wyoming@UNLV,Texas State@Oregon State",
+11:"Kent State@Bowling Green,Western Michigan@Akron,Ohio@Miami (OH),UMass@Toledo,Buffalo@Ball State,Sacramento State@Central Michigan,Memphis@South Florida,Louisiana@Louisiana-Monroe,Florida State@Pittsburgh,Illinois@UCLA,Houston@Colorado,James Madison@UConn,East Carolina@Charlotte,Tennessee@Texas A&M,Florida Atlantic@Tulsa,Troy@South Alabama,Louisville@North Carolina,Missouri@Georgia,Purdue@Iowa,Georgia Tech@Clemson,North Texas@UTSA,Auburn@Mississippi State,California@Virginia,Duke@Miami (FL),Texas Tech@Oklahoma State,Baylor@BYU,Michigan@Oregon,Wisconsin@Maryland,Minnesota@Penn State,Tulane@Rice,Washington@Michigan State,South Carolina@Arkansas,Kansas@West Virginia,Syracuse@NC State,Alabama@Vanderbilt,Ole Miss@Oklahoma,Appalachian State@Marshall,Arkansas State@Coastal Carolina,Florida@Kentucky,Kansas State@TCU,Stanford@Virginia Tech,USC@Indiana,Nebraska@Rutgers,Arizona State@UCF,Cincinnati@Iowa State,Texas@LSU,Utah@Arizona,UAB@Temple,Georgia Southern@Georgia State,Southern Miss@Louisiana Tech,Northwestern@Ohio State,Wyoming@UTEP,Wake Forest@SMU,Kennesaw State@Sam Houston,Florida International@Delaware,New Mexico State@Missouri State,Boston College@Notre Dame,Middle Tennessee@Liberty,Nevada@Northern Illinois,Jacksonville State@Western Kentucky,Fresno State@Texas State,Oregon State@Boise State,San Jose State@Air Force,UNLV@New Mexico,Utah State@San Diego State,Colorado State@Washington State,North Dakota State@Hawai'i",
+12:"Ball State@Ohio,Miami (OH)@Kent State,Eastern Michigan@Western Michigan,Central Michigan@Buffalo,Akron@UMass,Rice@Temple,Iowa State@UCF,Bowling Green@Toledo,Clemson@Duke,UTEP@Air Force,Oregon@Michigan State,New Mexico@Wyoming,Memphis@Navy,East Carolina@Army,Georgia State@Marshall,South Alabama@Southern Miss,UCLA@Michigan,Pittsburgh@Louisville,Houston@West Virginia,NC State@Florida State,BYU@Kansas,Maryland@USC,Vanderbilt@Florida,Virginia Tech@Miami (FL),Syracuse@Boston College,Texas A&M@Oklahoma,Georgia@South Carolina,Georgia Southern@Troy,Colorado@Cincinnati,Wisconsin@Purdue,Western Kentucky@Liberty,Coastal Carolina@Louisiana,North Texas@Tulane,Ohio State@Nebraska,Oklahoma State@Arizona State,Charlotte@Tulsa,Indiana@Washington,North Carolina@Virginia,Hawai'i@Nevada,Utah@TCU,LSU@Tennessee,Texas Tech@Baylor,Arkansas@Texas,Arizona@Kansas State,Iowa@Illinois,Kentucky@Missouri,UTSA@UAB,Arkansas State@Louisiana Tech,Northwestern@Minnesota,Rutgers@Penn State,Stanford@California,Louisiana-Monroe@Appalachian State,Wake Forest@Georgia Tech,South Florida@Florida Atlantic,Missouri State@Jacksonville State,Middle Tennessee@Sam Houston,Delaware@New Mexico State,Florida International@Kennesaw State,Old Dominion@UConn,Northern Illinois@North Dakota State,Washington State@Texas State,UNLV@San Jose State,SMU@Notre Dame,Colorado State@Fresno State,San Diego State@Boise State,Utah State@Oregon State",
+13:"Miami (OH)@Western Michigan,Kent State@Eastern Michigan,TCU@Texas Tech,Toledo@Ohio,Mississippi State@Ole Miss,Buffalo@Akron,Nebraska@Iowa,Tulane@South Florida,Florida Atlantic@East Carolina,Temple@Memphis,Tulsa@UTSA,Appalachian State@South Alabama,North Dakota State@San Jose State,Florida@Florida State,Air Force@New Mexico,Texas@Texas A&M,Minnesota@Wisconsin,West Virginia@Utah,Michigan@Ohio State,UMass@Bowling Green,Central Michigan@Ball State,USC@UCLA,Marshall@Louisiana-Monroe,Baylor@Houston,Tennessee@Vanderbilt,Illinois@Northwestern,Kennesaw State@Western Kentucky,Oklahoma@Missouri,Coastal Carolina@James Madison,Kansas State@Iowa State,Notre Dame@Syracuse,Washington@Oregon,Duke@Wake Forest,South Carolina@Clemson,SMU@Stanford,Purdue@Indiana,Penn State@Maryland,Arizona State@Arizona,UCF@Colorado,Cincinnati@BYU,UConn@Wyoming,Army@Rice,Kansas@Oklahoma State,LSU@Arkansas,Pittsburgh@California,Auburn@Alabama,Navy@Charlotte,NC State@North Carolina,UAB@North Texas,Michigan State@Rutgers,Louisiana@Georgia State,Boston College@Miami (FL),Georgia Tech@Georgia,Louisiana Tech@Georgia Southern,Southern Miss@Old Dominion,Louisville@Kentucky,Virginia@Virginia Tech,Liberty@Missouri State,Sam Houston@Florida International,New Mexico State@Middle Tennessee,Troy@Arkansas State,Jacksonville State@Delaware,UTEP@Northern Illinois,Nevada@UNLV,Sacramento State@Hawai'i"
+};
+function buildSplashSchedule(){
+  const out = {};
+  Object.keys(SPLASH_RAW).forEach(wk=>{
+    out[wk] = SPLASH_RAW[wk].split(',').map(pair=>{
+      const [away, home] = pair.split('@');
+      return {away: away.trim(), home: home.trim()};
+    });
+  });
+  return out;
+}
+const SPLASH_SCHEDULE = buildSplashSchedule();
+
+// manual aliases: Splash display name -> normalized ESPN match override
+const NAME_ALIASES = {
+  'san jose state':'san jose state', // normalized strips accents anyway
+};
+function normName(s){
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'') // strip accents
+    .toLowerCase().replace(/[().'&-]/g,' ').replace(/\s+/g,' ').trim();
+}
+const CACHE_KEYS = {
+  teams: 'cfb_surv26_teams_v1',
+  rankings: 'cfb_surv26_ranks_v1',
+  schedule: 'cfb_surv26_sched_v1',
+  weeks: 'cfb_surv26_weeks_v1'
+};
+const TTL = { teams: 12*3600*1000, rankings: 3*3600*1000, schedule: 3*3600*1000, weeks: 24*3600*1000 };
+const PICKS_KEY = 'cfb_surv26_picks_v1';
+
+let STATE = {
+  teamPool: {},      // id -> {id,name,abbr,logo,color,conf,confId,rank}
+  weeks: [],         // [{number,label,detail,start,end}]
+  games: {},         // weekNumber -> [game]
+  entries: {},       // entryId -> {name, picks:{weekNumber:teamId}, highlights:{weekNumber:true}}
+  activeEntry: null,
+  activeTab: 'board'
+};
+
+// ---------- utils ----------
+function cacheGet(key, ttl){
+  try{
+    const raw = localStorage.getItem(key);
+    if(!raw) return null;
+    const obj = JSON.parse(raw);
+    if(Date.now() - obj.t > ttl) return null;
+    return obj.v;
+  }catch(e){ return null; }
+}
+function cacheSet(key, v){
+  try{ localStorage.setItem(key, JSON.stringify({t:Date.now(), v})); }catch(e){}
+}
+function toast(msg){
+  const host = document.getElementById('toastHost');
+  const el = document.createElement('div');
+  el.className='toast'; el.textContent=msg;
+  host.appendChild(el);
+  setTimeout(()=>el.remove(), 2400);
+}
+function normalCDF(x){
+  // Abramowitz-Stegun approximation of the standard normal CDF
+  const absx = Math.abs(x);
+  const t = 1/(1+0.2316419*absx);
+  const d = 0.3989423*Math.exp(-absx*absx/2);
+  const q = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274)))); // upper-tail P(Z>|x|)
+  return x >= 0 ? (1-q) : q;
+}
+function fmtPct(p){ return Math.round(p*100)+'%'; }
+function ymd(d){
+  return d.getUTCFullYear().toString()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0');
+}
+
+// ---------- data loading ----------
+async function fetchJSON(url){
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('fetch failed '+res.status+' '+url);
+  return res.json();
+}
+
+// ---------- team registry (built from scoreboard data, which reliably tags each team's real conferenceId —
+// unlike the /teams?groups=X endpoint, which we found does NOT filter by conference at all) ----------
+const TEAM_REGISTRY = {};   // id -> {id, location, name, abbr, logo, color, conferenceId}
+const NAME_INDEX = {};      // normalized name -> id
+
+// Splash Sports team names that don't exactly match ESPN's "location" field
+const NAME_ALIAS_MAP = {
+  'umass':'massachusetts', 'miami oh':'miami', 'louisiana monroe':'ul monroe',
+  'ul monroe':'louisiana monroe'
+};
+
+function registerTeam(team){
+  if(!team || !team.id) return;
+  if(!TEAM_REGISTRY[team.id]){
+    TEAM_REGISTRY[team.id] = {
+      id: team.id, location: team.location, name: team.name,
+      abbr: team.abbreviation,
+      logo: (team.logos && team.logos[0] && team.logos[0].href) || '',
+      color: team.color || '333333',
+      conferenceId: team.conferenceId || (team.groups && team.groups.id) || null
+    };
+  } else if(!TEAM_REGISTRY[team.id].conferenceId){
+    const cid = team.conferenceId || (team.groups && team.groups.id) || null;
+    if(cid) TEAM_REGISTRY[team.id].conferenceId = cid;
+  }
+  // index by full location/display names only — never by mascot name alone (e.g. "Tigers", "Huskies"),
+  // since many schools share a mascot and that would cause one team's id to silently overwrite another's.
+  [team.location, team.displayName, team.shortDisplayName].filter(Boolean).forEach(n=>{
+    NAME_INDEX[normName(n)] = team.id;
+  });
+}
+
+function resolveTeamId(splashName){
+  const n = normName(splashName);
+  if(NAME_INDEX[n]) return NAME_INDEX[n];
+  if(NAME_ALIAS_MAP[n] && NAME_INDEX[NAME_ALIAS_MAP[n]]) return NAME_INDEX[NAME_ALIAS_MAP[n]];
+  return null; // no fuzzy fallback — a wrong guess is worse than skipping a game
+}
+
+// display info for any team (pool or not), so opponents outside the survivor pool still show a real name/logo
+function teamDisplay(id){
+  const pool = STATE.teamPool[id];
+  if(pool) return pool;
+  const reg = TEAM_REGISTRY[id];
+  if(reg) return { id, name:(reg.location||'')+(reg.name?' '+reg.name:''), abbr:reg.abbr||reg.location, logo:reg.logo, rank:null };
+  return { id, name:'TBD', abbr:'TBD', logo:'', rank:null };
+}
+
+// pull the AP Top 25 (used both to overlay ranks and to pull in ranked independents/G5 teams)
+let AP_RANKS = [];
+async function loadRankings(){
+  try{
+    const rdata = await fetchJSON('https://site.api.espn.com/apis/site/v2/sports/football/college-football/rankings');
+    const apPoll = (rdata.rankings||[]).find(r=>r.type==='ap') || rdata.rankings?.[0];
+    AP_RANKS = apPoll?.ranks || [];
+    AP_RANKS.forEach(r=> registerTeam(r.team));
+  }catch(e){ console.warn('rankings fetch failed', e); }
+}
+
+function buildTeamPool(){
+  const pool = {};
+  Object.values(TEAM_REGISTRY).forEach(t=>{
+    if(CONF_GROUPS[t.conferenceId]){
+      pool[t.id] = {
+        id:t.id, name:(t.location||'')+(t.name?' '+t.name:''), abbr:t.abbr,
+        logo:t.logo, color:t.color, conf:CONF_GROUPS[t.conferenceId], confId:t.conferenceId, rank:null
+      };
+    }
+  });
+  AP_RANKS.forEach(r=>{
+    const t = TEAM_REGISTRY[r.team.id];
+    if(!t) return;
+    if(!pool[t.id]){
+      pool[t.id] = {
+        id:t.id, name:(t.location||'')+(t.name?' '+t.name:''), abbr:t.abbr,
+        logo:t.logo, color:t.color,
+        conf: r.team.groups?.shortName || 'Independent', confId: r.team.groups?.id || null, rank:null
+      };
+    }
+    pool[t.id].rank = r.current;
+  });
+  STATE.teamPool = pool;
+}
+
+function loadWeeks(){
+  // fixed to the 13-week Splash Sports contest slate, not ESPN's own calendar
+  STATE.weeks = Object.keys(SPLASH_SCHEDULE).map(k=>{
+    const n = parseInt(k,10);
+    const win = SPLASH_WEEK_WINDOWS[n];
+    return { number:n, label:'Week '+n, detail: new Date(win.start+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric'}), start: win.start, end: win.end };
+  }).sort((a,b)=>a.number-b.number);
+}
+
+async function loadWeekGames(weekNumber, force){
+  if(!force && STATE.games[weekNumber]) return STATE.games[weekNumber];
+  const win = SPLASH_WEEK_WINDOWS[weekNumber];
+  const matchups = SPLASH_SCHEDULE[weekNumber] || [];
+  if(!win || !matchups.length) return [];
+
+  // pull ESPN's scoreboard for this date window — this both enriches games with live odds/scores
+  // AND is how we discover each team's real conference (registerTeam), since /teams?groups=X doesn't filter.
+  const start = ymd(new Date(win.start+'T12:00:00Z'));
+  const end = ymd(new Date(win.end+'T12:00:00Z'));
+  const url = `https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&dates=${start}-${end}&limit=500`;
+  const oddsIndex = {}; // "idA-idB" sorted -> {homeId, awayId, spread, completed, state, shortDetail, neutral, homeScore, awayScore}
+  try{
+    const data = await fetchJSON(url);
+    (data.events||[]).forEach(ev=>{
+      const comp = ev.competitions?.[0]; if(!comp) return;
+      const home = comp.competitors.find(c=>c.homeAway==='home');
+      const away = comp.competitors.find(c=>c.homeAway==='away');
+      if(!home || !away) return;
+      registerTeam(home.team); registerTeam(away.team);
+      const dk = (comp.odds||[]).find(o=>o.provider?.name==='DraftKings') || comp.odds?.[0];
+      const mlHome = dk?.moneyline?.home?.close?.odds;
+      const mlAway = dk?.moneyline?.away?.close?.odds;
+      const key = [home.team.id, away.team.id].sort().join('-');
+      oddsIndex[key] = {
+        homeId: home.team.id, awayId: away.team.id,
+        spread: (dk && typeof dk.spread==='number') ? dk.spread : null,
+        mlHome: (mlHome && mlHome!=='OFF') ? mlHome : null,
+        mlAway: (mlAway && mlAway!=='OFF') ? mlAway : null,
+        completed: !!comp.status?.type?.completed, state: comp.status?.type?.state,
+        shortDetail: comp.status?.type?.shortDetail, neutral: !!comp.neutralSite,
+        homeScore: home.score, awayScore: away.score
+      };
+    });
+  }catch(e){ console.warn('scoreboard fetch failed for week', weekNumber, e); }
+
+  buildTeamPool(); // refresh pool now that this week's teams have been registered
+  const poolIds = new Set(Object.keys(STATE.teamPool));
+  const games = [];
+  matchups.forEach((m,idx)=>{
+    const homeId = resolveTeamId(m.home);
+    const awayId = resolveTeamId(m.away);
+    if(!homeId || !awayId) { console.warn('unresolved team name', m); return; }
+    const homeIn = poolIds.has(homeId), awayIn = poolIds.has(awayId);
+    const key = [homeId, awayId].sort().join('-');
+    const odds = oddsIndex[key];
+    let spread = null, mlHome = null, mlAway = null;
+    if(odds){
+      const flip = odds.homeId !== homeId; // ESPN's home/away differs from Splash's
+      if(typeof odds.spread === 'number') spread = flip ? -odds.spread : odds.spread;
+      mlHome = flip ? odds.mlAway : odds.mlHome;
+      mlAway = flip ? odds.mlHome : odds.mlAway;
+    }
+    games.push({
+      id: 'w'+weekNumber+'-'+idx,
+      state: odds?.state || 'pre',
+      completed: odds?.completed || false,
+      shortDetail: odds?.shortDetail || '',
+      home: { id:homeId, inPool:homeIn, score: odds?.homeScore, ml: mlHome },
+      away: { id:awayId, inPool:awayIn, score: odds?.awayScore, ml: mlAway },
+      spread, neutral: odds?.neutral || false
+    });
+  });
+  STATE.games[weekNumber] = games;
+  return games;
+}
+
+async function loadAllWeeks(force){
+  for(const w of STATE.weeks){
+    await loadWeekGames(w.number, force);
+  }
+  buildTeamPool(); // final pass once every week's teams are registered
+}
+
+function currentAndFutureWeeks(){
+  const now = new Date();
+  const idx = STATE.weeks.findIndex(w=> new Date(w.end+'T23:59:59Z') >= now);
+  const startIdx = Math.max(0, idx-1);
+  return STATE.weeks.slice(startIdx===-1?0:startIdx);
+}
+
+// win probability for a team in a given game, using spread if available, else rank-based fallback
+function winProb(game, teamId){
+  const isHome = game.home.id===teamId;
+  const t = STATE.teamPool[teamId];
+  const oppId = isHome?game.away.id:game.home.id;
+  const opp = STATE.teamPool[oppId];
+  if(typeof game.spread === 'number'){
+    const sigma=16;
+    const homeMargin = -game.spread; // positive = home favored
+    const z = homeMargin/sigma;
+    const pHome = normalCDF(z);
+    return isHome ? pHome : 1-pHome;
+  }
+  // fallback: rank-based
+  const rt = t?.rank || 40, ro = opp?.rank || 40;
+  const diff = ro - rt; // positive => team is better ranked (lower number = better, so invert)
+  let base = 0.5 + Math.min(Math.max(diff/60,-0.35),0.35);
+  if(isHome) base += 0.03;
+  if(!opp) base += 0.05; // opponent not in our tracked pool -> likely lower-tier for a ranked/conf team
+  return Math.min(Math.max(base,0.05),0.95);
+}
+
+function tierForProb(p){
+  if(p>=0.78) return {label:'Prime Pick', cls:'conf-high'};
+  if(p>=0.62) return {label:'Solid', cls:'conf-mid'};
+  return {label:'Risky', cls:'conf-low'};
+}
+
+// ---------- entries / picks persistence ----------
+function loadEntries(){
+  try{
+    const raw = localStorage.getItem(PICKS_KEY);
+    if(raw){ STATE.entries = JSON.parse(raw); }
+  }catch(e){}
+  if(!STATE.entries || Object.keys(STATE.entries).length===0){
+    STATE.entries = { e1: { name:'My Entry', picks:{}, highlights:{} } };
+  }
+  const ids = Object.keys(STATE.entries);
+  STATE.activeEntry = ids[0];
+  // check URL hash for shared state
+  if(location.hash && location.hash.length>1){
+    try{
+      const decoded = JSON.parse(atob(location.hash.slice(1)));
+      if(decoded && decoded.entries){
+        STATE.entries = decoded.entries;
+        STATE.activeEntry = Object.keys(STATE.entries)[0];
+        toast('Loaded shared picks from link');
+      }
+    }catch(e){}
+  }
+}
+function saveEntries(){
+  localStorage.setItem(PICKS_KEY, JSON.stringify(STATE.entries));
+}
+function shareURL(){
+  const payload = btoa(JSON.stringify({entries:STATE.entries}));
+  const url = location.origin+location.pathname+'#'+payload;
+  return url;
+}
+
+const PICKS_PER_WEEK = 2;
+
+function picksArr(entry, weekNumber){
+  const v = entry.picks[weekNumber];
+  if(!v) return [];
+  return Array.isArray(v) ? v : [v];
+}
+
+function usedTeamIds(entryId){
+  const entry = STATE.entries[entryId];
+  const set = new Set();
+  Object.keys(entry.picks||{}).forEach(wk=>{
+    picksArr(entry, wk).forEach(id=>set.add(id));
+  });
+  return set;
+}
+
+function makePick(entryId, weekNumber, teamId){
+  const entry = STATE.entries[entryId];
+  if(!entry) return;
+  let arr = picksArr(entry, weekNumber);
+  if(arr.includes(teamId)) return;
+  if(arr.length >= PICKS_PER_WEEK){ toast(`Already have ${PICKS_PER_WEEK} picks for week ${weekNumber} — remove one first`); return; }
+  arr = arr.concat([teamId]);
+  entry.picks[weekNumber] = arr;
+  saveEntries();
+  render();
+}
+function clearPick(entryId, weekNumber, teamId){
+  const entry = STATE.entries[entryId];
+  if(!entry) return;
+  let arr = picksArr(entry, weekNumber).filter(id=>id!==teamId);
+  if(arr.length) entry.picks[weekNumber] = arr; else delete entry.picks[weekNumber];
+  saveEntries();
+  render();
+}
+function normalizePicks(){
+  Object.values(STATE.entries).forEach(entry=>{
+    Object.keys(entry.picks||{}).forEach(wk=>{
+      if(!Array.isArray(entry.picks[wk])) entry.picks[wk] = [entry.picks[wk]];
+    });
+  });
+}
+function toggleHighlight(entryId, weekNumber){
+  const entry = STATE.entries[entryId];
+  entry.highlights = entry.highlights || {};
+  entry.highlights[weekNumber] = !entry.highlights[weekNumber];
+  saveEntries();
+  render();
+}
+
+// ---------- rendering ----------
+function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
+function teamChip(teamId, size){
+  const t = teamDisplay(teamId);
+  return `<span class="team-chip"><img src="${t.logo}" alt="" onerror="this.style.display='none'"> ${t.rank?`<span class="pill rank">#${t.rank}</span>`:''} ${t.name}</span>`;
+}
+
+function renderEntrySelector(){
+  const sel = document.getElementById('entrySelect');
+  sel.innerHTML = Object.entries(STATE.entries).map(([id,e])=>
+    `<option value="${id}" ${id===STATE.activeEntry?'selected':''}>${e.name}</option>`
+  ).join('');
+  sel.onchange = ()=>{ STATE.activeEntry = sel.value; render(); };
+}
+
+function render(){
+  renderEntrySelector();
+  const main = document.getElementById('mainContent');
+  main.innerHTML='';
+  if(STATE.activeTab==='board') main.appendChild(renderBoard());
+  else if(STATE.activeTab==='picks') main.appendChild(renderPicks());
+  else if(STATE.activeTab==='optimizer') main.appendChild(renderOptimizer());
+  else if(STATE.activeTab==='rankings') main.appendChild(renderRankings());
+  else if(STATE.activeTab==='outlook') main.appendChild(renderOutlook());
+  else if(STATE.activeTab==='host') main.appendChild(renderHost());
+}
+
+function weeksToShow(){
+  return currentAndFutureWeeks().filter(w=>STATE.games[w.number] && STATE.games[w.number].length);
+}
+
+function renderBoard(){
+  const wrap = document.createElement('div');
+  const used = usedTeamIds(STATE.activeEntry);
+  const stat = el(`<div class="stat-strip">
+    <div class="stat-box"><div class="num">${used.size}</div><div class="lbl">Teams Used</div></div>
+    <div class="stat-box"><div class="num">${Object.keys(STATE.teamPool).length}</div><div class="lbl">Pool Size</div></div>
+    <div class="stat-box"><div class="num">${weeksToShow().length}</div><div class="lbl">Weeks Live</div></div>
+  </div>`);
+  wrap.appendChild(stat);
+
+  weeksToShow().forEach(w=>{
+    const games = STATE.games[w.number].slice()
+      .sort((a,b)=> Math.max(winProb(b,b.home.id),winProb(b,b.away.id)) - Math.max(winProb(a,a.home.id),winProb(a,a.away.id)));
+    const block = document.createElement('div');
+    block.className='week-block card';
+    const currentArr = picksArr(STATE.entries[STATE.activeEntry], w.number);
+    const weekFull = currentArr.length >= PICKS_PER_WEEK;
+    block.innerHTML = `<div class="week-head"><span>Week ${w.number} · ${w.detail}</span><span class="pill ${weekFull?'used':'conf'}">${currentArr.length}/${PICKS_PER_WEEK} picked${currentArr.length?': '+currentArr.map(id=>teamDisplay(id).abbr).join(', '):''}</span></div>`;
+    games.forEach(g=>{
+      const awayD = teamDisplay(g.away.id), homeD = teamDisplay(g.home.id);
+      const pAway = winProb(g, g.away.id), pHome = winProb(g, g.home.id);
+      const row = document.createElement('div');
+      row.className = 'game-row-2';
+      row.innerHTML = `
+        <div class="game-meta muted">${g.shortDetail||''} ${g.neutral?'· Neutral site':''}</div>
+        <div class="game-sides">
+          ${[{side:'away', d:awayD, o:g.away, p:pAway, vs:'@'}, {side:'home', d:homeD, o:g.home, p:pHome, vs:'vs'}].map(({side,d,o,p,vs})=>{
+            const tier = tierForProb(p);
+            const isPicked = currentArr.includes(o.id);
+            const isUsed = used.has(o.id) && !isPicked;
+            const isFullBlock = weekFull && !isPicked;
+            const btnLabel = isPicked?'✓ Picked':isUsed?'Used':isFullBlock?`${PICKS_PER_WEEK}/${PICKS_PER_WEEK}`:'Pick';
+            return `<div class="side ${isPicked?'side-picked':''}">
+              <div class="side-team">
+                <img src="${d.logo}" onerror="this.style.display='none'">
+                <div class="side-name">${d.rank?`<span class="pill rank">#${d.rank}</span> `:''}${d.abbr} <span class="vs">${vs}</span></div>
+              </div>
+              <span class="confbadge ${tier.cls}">${fmtPct(p)}</span>
+              ${o.ml ? `<span class="ml-tag">${o.ml.startsWith('-')||o.ml.startsWith('+')?o.ml:(parseInt(o.ml,10)>0?'+':'')+o.ml}</span>` : ''}
+              <button ${(isUsed||isFullBlock)?'disabled':''} data-pick="${o.id}" data-week="${w.number}" class="${isPicked?'gold':''}" style="padding:6px 10px; font-size:0.75rem;">${btnLabel}</button>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+      block.appendChild(row);
+    });
+    wrap.appendChild(block);
+  });
+  if(weeksToShow().length===0){
+    wrap.appendChild(el(`<div class="card muted">No upcoming games loaded yet for pool teams — try Refresh.</div>`));
+  }
+  wrap.querySelectorAll('[data-pick]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const teamId = btn.getAttribute('data-pick');
+      const week = btn.getAttribute('data-week');
+      if(btn.classList.contains('gold')){ clearPick(STATE.activeEntry, week, teamId); }
+      else { makePick(STATE.activeEntry, week, teamId); }
+    });
+  });
+  return wrap;
+}
+
+function renderPicks(){
+  const wrap = document.createElement('div');
+  const entry = STATE.entries[STATE.activeEntry];
+  let rows = '';
+  STATE.weeks.filter(w=>picksArr(entry,w.number).length).sort((a,b)=>a.number-b.number).forEach(w=>{
+    picksArr(entry, w.number).forEach(teamId=>{
+      const games = STATE.games[w.number]||[];
+      const g = games.find(gm=>gm.home.id===teamId||gm.away.id===teamId);
+      const p = g? winProb(g,teamId): null;
+      const result = g?.completed ? (( (g.home.id===teamId?g.home.score:g.away.score) > (g.home.id===teamId?g.away.score:g.home.score)) ? 'WIN':'LOSS') : (g?.state==='in'?'LIVE':'—');
+      rows += `<tr>
+        <td>Wk ${w.number}</td>
+        <td>${teamChip(teamId)}</td>
+        <td>${p?fmtPct(p):'—'}</td>
+        <td>${result==='WIN'?'<span style="color:var(--safe);font-weight:700;">WIN</span>':result==='LOSS'?'<span style="color:var(--danger);font-weight:700;">LOSS</span>':result==='LIVE'?'<span class="pill live">LIVE</span>':result}</td>
+        <td><button class="ghost" data-clear-week="${w.number}" data-clear-team="${teamId}" style="padding:4px 8px;font-size:0.7rem;">Remove</button></td>
+      </tr>`;
+    });
+  });
+  wrap.innerHTML = `
+    <div class="card">
+      <div class="row between"><h2>${entry.name}'s Picks</h2>
+        <div class="row">
+          <button class="ghost" id="shareBtn">Share Link</button>
+        </div>
+      </div>
+      <div class="muted" style="margin-bottom:6px;">${PICKS_PER_WEEK} picks required per week.</div>
+      <table><thead><tr><th>Week</th><th>Team</th><th>Win %</th><th>Result</th><th></th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="5" class="muted">No picks yet — head to the Strategy Board.</td></tr>'}</tbody></table>
+    </div>
+  `;
+  wrap.querySelectorAll('[data-clear-week]').forEach(b=>b.addEventListener('click',()=>clearPick(STATE.activeEntry,b.getAttribute('data-clear-week'),b.getAttribute('data-clear-team'))));
+  wrap.querySelector('#shareBtn').addEventListener('click', async ()=>{
+    const url = shareURL();
+    try{ await navigator.clipboard.writeText(url); toast('Share link copied!'); }
+    catch(e){ prompt('Copy this link:', url); }
+  });
+  return wrap;
+}
+
+function renderOptimizer(){
+  const wrap = document.createElement('div');
+  const used = usedTeamIds(STATE.activeEntry);
+  const wks = weeksToShow();
+  function pathFor(riskLevel){
+    const usedSim = new Set(used);
+    const path = [];
+    wks.forEach(w=>{
+      const games = STATE.games[w.number]||[];
+      let candidates = [];
+      games.forEach(g=>{
+        [{o:g.home,opp:g.away},{o:g.away,opp:g.home}].forEach(({o,opp})=>{
+          if(usedSim.has(o.id)) return;
+          const p = winProb(g,o.id);
+          candidates.push({teamId:o.id, p, oppId:opp.id});
+        });
+      });
+      candidates.sort((a,b)=>b.p-a.p);
+      let picks=[];
+      if(riskLevel==='conservative'){
+        picks = candidates.slice(0,PICKS_PER_WEEK);
+      } else if(riskLevel==='moderate'){
+        const solid = candidates.filter(c=>c.p>=0.62);
+        picks = solid.slice(0,PICKS_PER_WEEK);
+        candidates.forEach(c=>{ if(picks.length<PICKS_PER_WEEK && !picks.find(x=>x.teamId===c.teamId)) picks.push(c); });
+      } else {
+        const mid = candidates.filter(c=> c.p>=0.55 && c.p<0.75);
+        picks = mid.slice(0,PICKS_PER_WEEK);
+        candidates.forEach(c=>{ if(picks.length<PICKS_PER_WEEK && !picks.find(x=>x.teamId===c.teamId)) picks.push(c); });
+      }
+      picks.forEach(choice=>{ path.push({week:w.number, ...choice}); usedSim.add(choice.teamId); });
+    });
+    return path;
+  }
+  const plans = ['conservative','moderate','aggressive'].map(level=>{
+    const path = pathFor(level);
+    const survivalOdds = path.reduce((acc,p)=>acc*p.p, 1);
+    return `<div class="tier-block card">
+      <div class="tier-title">${level} Roadmap · Est. survival through shown weeks: ${fmtPct(survivalOdds)}</div>
+      <table><thead><tr><th>Wk</th><th>Team</th><th>Win %</th></tr></thead><tbody>
+      ${path.map(p=>`<tr><td>${p.week}</td><td>${teamChip(p.teamId)}</td><td>${fmtPct(p.p)}</td></tr>`).join('')}
+      </tbody></table>
+    </div>`;
+  }).join('');
+  wrap.innerHTML = `<div class="card muted">Roadmaps assume you follow that strategy every remaining week and never repeat a team. Re-run after each result.</div>` + plans;
+  return wrap;
+}
+
+function renderRankings(){
+  const wrap = document.createElement('div');
+  const teams = Object.values(STATE.teamPool).sort((a,b)=>{
+    if(a.rank && b.rank) return a.rank-b.rank;
+    if(a.rank) return -1;
+    if(b.rank) return 1;
+    return a.conf.localeCompare(b.conf) || a.name.localeCompare(b.name);
+  });
+  const rows = teams.map(t=>`<tr>
+    <td>${t.rank?'#'+t.rank:'—'}</td>
+    <td>${teamChip(t.id)}</td>
+    <td><span class="pill conf">${t.conf}</span></td>
+  </tr>`).join('');
+  wrap.innerHTML = `<div class="card"><h2>Power Rankings &amp; Pool</h2>
+    <div class="muted" style="margin-bottom:8px;">AP Top 25 blended with full rosters from ACC, Big 12, Big Ten, SEC &amp; Mountain West.</div>
+    <table><thead><tr><th>Rank</th><th>Team</th><th>Conf</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+  return wrap;
+}
+
+function renderOutlook(){
+  const wrap = document.createElement('div');
+  const sel = document.createElement('div');
+  sel.className='card';
+  const teams = Object.values(STATE.teamPool).sort((a,b)=>a.name.localeCompare(b.name));
+  sel.innerHTML = `<h2>Team Outlook</h2>
+    <div class="muted" style="margin-bottom:8px;">Pick a Top 25 or ACC/Big 12/Big Ten/SEC/Mountain West team to see its full remaining schedule, opponent-by-opponent win%, and results so far.</div>
+    <select id="outlookSelect">${teams.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select>
+    <div id="outlookDetail" style="margin-top:10px;"></div>`;
+  wrap.appendChild(sel);
+  const detail = sel.querySelector('#outlookDetail'); // direct reference — works even before this tab is attached to the live document
+  function draw(teamId){
+    const t = STATE.teamPool[teamId];
+    if(!t){ detail.innerHTML = '<div class="muted">No data for this team yet.</div>'; return; }
+    const upcoming = [];
+    STATE.weeks.forEach(w=>{
+      const games = STATE.games[w.number]||[];
+      const g = games.find(gm=>gm.home.id===teamId||gm.away.id===teamId);
+      if(g) upcoming.push({week:w.number, g});
+    });
+    detail.innerHTML = `
+      <div class="row" style="margin-bottom:8px;"><img src="${t.logo}" style="width:40px;height:40px;"> <div><div style="font-weight:700;">${t.name} ${t.rank?`<span class="pill rank">#${t.rank}</span>`:''}</div><div class="muted">${t.conf}</div></div></div>
+      <table><thead><tr><th>Wk</th><th>Opponent</th><th>Win %</th><th>Status</th></tr></thead><tbody>
+      ${upcoming.map(({week,g})=>{
+        const isHome = g.home.id===teamId;
+        const oppId = isHome?g.away.id:g.home.id;
+        const oppT = teamDisplay(oppId);
+        const p = winProb(g,teamId);
+        return `<tr><td>${week}</td><td>${isHome?'vs':'@'} ${oppT.abbr}</td><td>${fmtPct(p)}</td><td>${g.completed?(((isHome?g.home.score:g.away.score)>(isHome?g.away.score:g.home.score))?'W':'L'):g.state==='in'?'LIVE':g.shortDetail||'Scheduled'}</td></tr>`;
+      }).join('') || '<tr><td colspan="4" class="muted">No games loaded for this team yet.</td></tr>'}
+      </tbody></table>`;
+  }
+  sel.querySelector('#outlookSelect').addEventListener('change', e=>draw(e.target.value));
+  if(teams[0]) draw(teams[0].id);
+  else detail.innerHTML = '<div class="muted">Team pool still loading — try again in a moment.</div>';
+  return wrap;
+}
+
+function renderHost(){
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<div class="card">
+    <h2>How to Host on GitHub Pages</h2>
+    <p class="muted">This dashboard fetches live data client-side. On iOS/iPadOS, opening the raw HTML file directly can trigger CORS restrictions — hosting it costs nothing and fixes that.</p>
+    <ol style="font-size:0.85rem; line-height:1.7;">
+      <li>Create a free GitHub account and a new public repository (e.g. <code>cfb-survivor-2026</code>).</li>
+      <li>Upload this HTML file and rename it <code>index.html</code>.</li>
+      <li>Go to <b>Settings → Pages</b>, set source to the <code>main</code> branch, root folder.</li>
+      <li>Your dashboard will be live at <code>https://yourname.github.io/cfb-survivor-2026/</code> in a minute or two.</li>
+      <li>Bookmark it or add to your home screen for one-tap access on game day.</li>
+    </ol>
+    <p class="muted">Picks are stored per-browser in localStorage. Use "Share Link" on the Our Picks tab to send your exact picks (as a URL) to a co-manager.</p>
+  </div>`;
+  return wrap;
+}
+
+// ---------- entry management modal ----------
+document.getElementById('manageEntriesBtn').addEventListener('click', ()=>{
+  const host = document.getElementById('modalHost');
+  const entriesHTML = Object.entries(STATE.entries).map(([id,e])=>`
+    <div class="row between" style="margin-bottom:6px;">
+      <input type="text" value="${e.name}" data-rename="${id}" style="flex:1;">
+      <button class="danger" data-remove="${id}" style="padding:5px 8px;">✕</button>
+    </div>`).join('');
+  host.innerHTML = `<div class="modal-bg" id="modalBg"><div class="modal">
+    <span class="close-x" id="modalClose">✕</span>
+    <h3 style="margin-top:0;">Manage Entries</h3>
+    ${entriesHTML}
+    <button id="addEntryBtn" class="ghost" style="width:100%; margin-top:8px;">+ Add Entry</button>
+  </div></div>`;
+  document.getElementById('modalClose').onclick = ()=>host.innerHTML='';
+  document.getElementById('modalBg').addEventListener('click', e=>{ if(e.target.id==='modalBg') host.innerHTML=''; });
+  host.querySelectorAll('[data-rename]').forEach(inp=>{
+    inp.addEventListener('change', ()=>{ STATE.entries[inp.getAttribute('data-rename')].name = inp.value; saveEntries(); render(); });
+  });
+  host.querySelectorAll('[data-remove]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.getAttribute('data-remove');
+      if(Object.keys(STATE.entries).length<=1){ toast("Can't remove your only entry"); return; }
+      delete STATE.entries[id];
+      if(STATE.activeEntry===id) STATE.activeEntry = Object.keys(STATE.entries)[0];
+      saveEntries(); host.innerHTML=''; render();
+    });
+  });
+  document.getElementById('addEntryBtn').addEventListener('click', ()=>{
+    const newId = 'e'+Date.now();
+    STATE.entries[newId] = {name:'New Entry', picks:{}, highlights:{}};
+    saveEntries();
+    document.getElementById('manageEntriesBtn').click(); // redraw modal
+  });
+});
+
+// ---------- tabs ----------
+document.getElementById('tabsNav').addEventListener('click', e=>{
+  const btn = e.target.closest('.tabbtn'); if(!btn) return;
+  document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  STATE.activeTab = btn.getAttribute('data-tab');
+  render();
+});
+
+// ---------- boot ----------
+async function boot(){
+  loadEntries();
+  normalizePicks();
+  try{
+    loadWeeks();
+    await loadRankings();
+    const upcoming = currentAndFutureWeeks();
+    // load the nearest week first and render immediately so the page isn't blank while the rest load
+    if(upcoming.length){
+      await loadWeekGames(upcoming[0].number, false);
+      render();
+    }
+    for(let i=1;i<upcoming.length;i++){
+      await loadWeekGames(upcoming[i].number, false);
+      render();
+    }
+    buildTeamPool();
+    document.getElementById('lastUpdated').textContent = '2026 Season · Live · Updated ' + new Date().toLocaleTimeString();
+    render();
+  }catch(e){
+    console.error(e);
+    document.getElementById('mainContent').innerHTML = `<div class="card">Couldn't load live data right now. Check your connection and reload. <button id="retryBtn" class="ghost">Retry</button></div>`;
+    document.getElementById('retryBtn')?.addEventListener('click', boot);
+  }
+}
+boot();
+</script>
+</body>
+</html>

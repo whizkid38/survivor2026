@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whizkid NFL Survivor 2026</title>
+<style>
+  :root{
+    --turf:#0b3d24; --turf2:#0f4e2f; --chalk:#f2f0e6; --chalk-dim:#c9c4b3;
+    --ink:#0c1210; --pigskin:#8a4b2e; --gold:#d9a441; --hash:#dfe6df;
+    --red:#c0392b; --blue:#3a6ea5; --steel:#3f4a4a;
+    --snf:#7d2f8f; --mnf:#c0392b; --tnf:#3a6ea5; --tg:#7a5230; --xmas:#8f1d2c; --intl:#c9a227; --sat:#5b3a8f;
+    --card:#12291c; --card-bright:#173523;
+    font-family:'Iowan Old Style','Georgia',serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--turf);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 40px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 78px);
+    color:var(--chalk); min-height:100vh;
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:14px 12px 60px;}
+  header.top{
+    display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    padding:14px 4px 10px; border-bottom:3px solid var(--gold); margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:baseline; gap:10px;}
+  .brand .mark{
+    font-family:'Impact','Arial Narrow',sans-serif; font-weight:900; font-size:15px;
+    letter-spacing:2px; color:var(--turf); background:var(--gold);
+    padding:3px 8px; border-radius:3px; transform:skewX(-8deg); display:inline-block;
+  }
+  h1{font-family:'Impact','Arial Narrow',sans-serif; font-weight:900; letter-spacing:0.5px;
+     font-size:26px; margin:0; color:var(--chalk); text-transform:uppercase;}
+  h1 span{color:var(--gold);}
+  .season-tag{font-size:12px; color:var(--chalk-dim); letter-spacing:1px;}
+  .entries-bar{
+    display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;
+    background:rgba(0,0,0,0.2); border:1px solid rgba(255,255,255,0.1); border-radius:7px; padding:8px 10px;
+  }
+  .entries-bar label{font-size:12px; color:var(--chalk-dim); font-weight:700; text-transform:uppercase; letter-spacing:0.5px;}
+  .entries-bar select{font-weight:700; min-width:140px;}
+  .entries-bar .btn{padding:6px 10px; font-size:11px;}
+  nav.tabs{
+    display:flex; gap:4px; overflow-x:auto; padding-bottom:2px; margin-bottom:16px;
+    border-bottom:1px solid rgba(255,255,255,0.15);
+  }
+  nav.tabs button{
+    background:transparent; border:none; color:var(--chalk-dim);
+    font-family:inherit; font-size:13px; font-weight:700; letter-spacing:0.5px;
+    padding:9px 12px; cursor:pointer; white-space:nowrap; border-bottom:3px solid transparent;
+    text-transform:uppercase;
+  }
+  nav.tabs button.active{color:var(--gold); border-bottom-color:var(--gold);}
+  nav.tabs button:hover{color:var(--chalk);}
+  section.panel{display:none;}
+  section.panel.active{display:block; animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  .card{
+    background:var(--card); border:1px solid rgba(255,255,255,0.08);
+    border-radius:8px; padding:14px; margin-bottom:14px;
+  }
+  .card h2{margin:0 0 10px; font-size:15px; text-transform:uppercase; letter-spacing:1px; color:var(--gold); font-family:'Impact','Arial Narrow',sans-serif; font-weight:900;}
+  .muted{color:var(--chalk-dim); font-size:12.5px; line-height:1.5;}
+  .status-line{font-size:12px; color:var(--chalk-dim); display:flex; align-items:center; gap:6px; margin-bottom:10px;}
+  .dot{width:7px; height:7px; border-radius:50%; background:#5aa96a; display:inline-block;}
+  .dot.loading{background:var(--gold); animation:pulse 1s infinite;}
+  .dot.err{background:var(--red);}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  th{
+    background:rgba(0,0,0,0.35); color:var(--gold); font-weight:700; text-align:center;
+    padding:6px 4px; position:sticky; top:0; font-size:11px; text-transform:uppercase; letter-spacing:0.5px;
+  }
+  td{padding:5px 4px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.06); white-space:nowrap;}
+  .grid-scroll{overflow-x:auto; border-radius:6px; border:1px solid rgba(255,255,255,0.08);}
+  .team-col{position:sticky; left:0; background:var(--card); text-align:left; padding-left:10px; font-weight:800; z-index:2; min-width:52px;}
+  th.team-col{background:#0e2317; z-index:3;}
+  .cell{border-radius:4px; padding:3px 6px; font-size:11px; font-weight:600; display:inline-block; min-width:56px;}
+  .cell.bye{opacity:0.35; font-style:italic;}
+  .cell.has-line{box-shadow:inset 0 -2px 0 var(--gold);}
+  .cell.is-model{opacity:0.75; font-style:italic;}
+  .cell.circle-target{cursor:pointer;}
+  .cell.circled{
+    outline:2px solid #4ade80; outline-offset:1px;
+    box-shadow:0 0 0 3px rgba(74,222,128,0.25), inset 0 -2px 0 var(--gold);
+    background-color:rgba(74,222,128,0.18) !important;
+    color:#eafff0;
+  }
+  .board-toolbar{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; flex-wrap:wrap;}
+  .board-toolbar label{font-size:11.5px; color:var(--chalk-dim); display:flex; align-items:center; gap:5px;}
+  .c-snf{background:var(--snf);} .c-mnf{background:var(--mnf);} .c-tnf{background:var(--tnf);}
+  .c-tg{background:var(--tg);} .c-xmas{background:var(--xmas);} .c-intl{background:var(--intl); color:#1a1400;}
+  .c-sat{background:var(--sat);} .c-std{background:rgba(255,255,255,0.06);}
+  .legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; font-size:11px;}
+  .legend span{display:flex; align-items:center; gap:4px;}
+  .legend i{width:10px; height:10px; border-radius:2px; display:inline-block;}
+
+  select, input[type=range]{
+    background:var(--card-bright); color:var(--chalk); border:1px solid rgba(255,255,255,0.2);
+    border-radius:5px; padding:7px 9px; font-family:inherit; font-size:13px;
+  }
+  .pickrow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 6px; border-bottom:1px solid rgba(255,255,255,0.07);}
+  .pickrow:last-child{border-bottom:none;}
+  .wk-label{font-weight:800; color:var(--gold); min-width:56px; font-size:13px;}
+  .used-badge{background:rgba(255,255,255,0.08); color:var(--chalk-dim); font-size:10px; padding:2px 6px; border-radius:10px;}
+  .conf-bar{height:6px; border-radius:3px; background:rgba(255,255,255,0.1); overflow:hidden; width:70px;}
+  .conf-fill{height:100%; background:linear-gradient(90deg,#c0392b,#d9a441,#5aa96a);}
+  .btn{
+    background:var(--gold); color:var(--ink); border:none; border-radius:5px; padding:8px 14px;
+    font-family:inherit; font-weight:800; cursor:pointer; font-size:12.5px; text-transform:uppercase; letter-spacing:0.5px;
+  }
+  .btn.ghost{background:transparent; border:1px solid var(--gold); color:var(--gold);}
+  .btn:disabled{opacity:0.4; cursor:not-allowed;}
+  .pill{display:inline-block; padding:2px 8px; border-radius:10px; font-size:10.5px; font-weight:700;}
+  .pill.home{background:rgba(90,169,106,0.2); color:#7fd193;}
+  .pill.away{background:rgba(58,110,165,0.2); color:#8fbdea;}
+  .team-select{width:100%; margin-top:4px;}
+  .opt-week{display:flex; align-items:center; gap:10px; padding:8px 6px; border-bottom:1px solid rgba(255,255,255,0.06);}
+  .rank-row{display:flex; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px solid rgba(255,255,255,0.06);}
+  .rank-num{width:24px; text-align:right; color:var(--chalk-dim); font-weight:700;}
+  .team-chip{
+    display:inline-flex; align-items:center; gap:6px; font-weight:800; padding:3px 8px;
+    border-radius:5px; font-size:12px; min-width:44px; justify-content:center;
+  }
+  .outlook-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:6px; margin-top:10px;}
+  .outlook-cell{background:var(--card-bright); border-radius:5px; padding:6px 4px; text-align:center; font-size:10.5px;}
+  .outlook-cell .wk{color:var(--chalk-dim); font-size:9px; display:block;}
+  .diff-easy{border-left:3px solid #5aa96a;}
+  .diff-mid{border-left:3px solid var(--gold);}
+  .diff-hard{border-left:3px solid var(--red);}
+  h3{font-size:13px; color:var(--chalk); margin:14px 0 6px; letter-spacing:0.5px;}
+  ol,ul{font-size:12.5px; line-height:1.7; color:var(--chalk-dim); padding-left:20px;}
+  code{background:rgba(0,0,0,0.3); padding:1px 5px; border-radius:3px; font-size:11.5px;}
+  .footnote{font-size:10.5px; color:var(--chalk-dim); margin-top:8px; font-style:italic;}
+  .refresh-btn{float:right;}
+  @media (max-width:640px){
+    h1{font-size:20px;} .card{padding:10px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="mark">WHIZKID</span>
+      <h1>NFL Survivor <span>2026</span></h1>
+    </div>
+    <div class="season-tag">18 weeks &middot; one pick a week &middot; no repeats &middot; live schedule + spreads</div>
+  </header>
+
+  <div class="entries-bar">
+    <label for="entrySelect">Entry:</label>
+    <select id="entrySelect"></select>
+    <button class="btn ghost" id="newEntryBtn">+ New</button>
+    <button class="btn ghost" id="renameEntryBtn">Rename</button>
+    <button class="btn ghost" id="deleteEntryBtn">Delete</button>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="board" class="active">Strategy Board</button>
+    <button data-tab="picks">Our Picks</button>
+    <button data-tab="optimizer">Optimizer</button>
+    <button data-tab="rankings">Rankings</button>
+    <button data-tab="outlook">Team Outlook</button>
+    <button data-tab="host">How to Host</button>
+  </nav>
+
+  <div class="status-line" id="statusLine"><span class="dot loading" id="statusDot"></span><span id="statusText">Loading live 2026 schedule from ESPN&hellip;</span>
+    <button class="btn ghost refresh-btn" id="refreshBtn" style="margin-left:auto;">Refresh</button>
+  </div>
+
+  <!-- BOARD -->
+  <section class="panel active" id="tab-board">
+    <div class="card">
+      <h2>Full Season Grid</h2>
+      <p class="muted">Opponent shown as <code>@OPP</code> for road games. Colors mark the broadcast window &mdash; same idea as your old sheet, rebuilt from the live 2026 slate. A gold underline means that's the actual DraftKings line; italic percentages are our model's estimate for weeks DK hasn't posted yet. <strong>Click any matchup to circle it in green</strong> while you're researching &mdash; it's saved per entry and sticks around until you click it again.</p>
+      <div class="board-toolbar">
+        <span class="muted" id="boardUsedNote"></span>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <label><input type="checkbox" id="showUsedToggle"> show teams already used by this entry</label>
+          <button class="btn ghost" id="clearCirclesBtn" style="padding:5px 9px; font-size:10.5px;">Clear circles</button>
+        </div>
+      </div>
+      <div class="grid-scroll"><table id="boardTable"><thead></thead><tbody></tbody></table></div>
+      <div class="legend">
+        <span><i class="c-snf"></i>SNF/NBC</span>
+        <span><i class="c-mnf"></i>MNF/ESPN-ABC</span>
+        <span><i class="c-tnf"></i>TNF/Prime</span>
+        <span><i class="c-tg"></i>Thanksgiving</span>
+        <span><i class="c-xmas"></i>Christmas</span>
+        <span><i class="c-intl"></i>International</span>
+        <span><i class="c-sat"></i>Saturday</span>
+        <span><i class="c-std"></i>Standard Sun</span>
+      </div>
+      <p class="footnote">&#9888; marks a spot with elevated survivor volatility &mdash; division game, primetime, holiday window, international trip, and/or being on the road. Win% doesn't capture that extra chaos; the Optimizer discounts these spots when ranking picks.</p>
+    </div>
+  </section>
+
+  <!-- PICKS -->
+  <section class="panel" id="tab-picks">
+    <div class="card">
+      <h2>Our Picks</h2>
+      <p class="muted">Pick one team per week for the entry selected above. A team can only be used once per entry, and once you pick it, it drops off the Strategy Board for that entry. Each entry keeps its own picks, so you can run multiple strategies side by side.</p>
+      <div id="picksList"></div>
+      <div style="margin-top:10px;"><button class="btn ghost" id="clearPicksBtn">Clear all picks</button></div>
+    </div>
+  </section>
+
+  <!-- OPTIMIZER -->
+  <section class="panel" id="tab-optimizer">
+    <div class="card">
+      <h2>Optimizer</h2>
+      <p class="muted">Suggests a full-season path that banks your safest teams across the weeks where they're most favored, instead of burning your best team in Week 1. It also discounts division games, primetime (SNF/MNF), holiday windows (Thanksgiving/Christmas), international games, and road spots &mdash; these run more chaotic than their raw win% suggests, so the optimizer steers toward them only when nothing safer is available. Respects any picks you've already locked in on the Our Picks tab. This is a heuristic, not gospel &mdash; adjust for your own gut.</p>
+      <button class="btn" id="runOptBtn">Generate Suggested Path</button>
+      <div id="optResult" style="margin-top:12px;"></div>
+      <p class="footnote">Method: each team-week is scored by win probability (blended model + live DK line when posted), times a scarcity weight for how replaceable that team is later in the season, times a stability discount for the risk factors above. Weeks are then assigned greedily, highest-value first, one team per season, one pick per week.</p>
+    </div>
+  </section>
+
+  <!-- RANKINGS -->
+  <section class="panel" id="tab-rankings">
+    <div class="card">
+      <h2>Power Rankings</h2>
+      <p class="muted">Blends 2025 final win% with any 2026 results so far (Bayesian, ~6-game prior weight), plus rest/travel context from the live schedule.</p>
+      <div id="rankingsList"></div>
+    </div>
+  </section>
+
+  <!-- OUTLOOK -->
+  <section class="panel" id="tab-outlook">
+    <div class="card">
+      <h2>Team Outlook</h2>
+      <select id="teamSelect" class="team-select"></select>
+      <div id="outlookBody"></div>
+    </div>
+  </section>
+
+  <!-- HOST -->
+  <section class="panel" id="tab-host">
+    <div class="card">
+      <h2>How to Host a Survivor Pool</h2>
+      <h3>The basic rules</h3>
+      <ol>
+        <li>Everyone picks one NFL team to win, straight up (no spread), each week.</li>
+        <li>Pick correctly and you survive to next week. Pick wrong (or your team ties/is on a bye you forgot) and you're out.</li>
+        <li>You can only use each team <strong>once</strong> across the whole season &mdash; that's what makes it a puzzle, not just picking the best team every week.</li>
+        <li>Last person standing wins the pot. If everyone busts out the same week, most pools split the pot among whoever survived the longest, or go to a tiebreaker.</li>
+      </ol>
+      <h3>Common house rules to decide up front</h3>
+      <ul>
+        <li><strong>Lock time:</strong> most pools lock picks at the early Sunday kickoff (1pm ET), so Thursday/international games are "free" info but Sunday/Monday teams are locked earlier.</li>
+        <li><strong>Missed pick:</strong> decide whether a no-pick is an auto-elimination or an auto-assigned team.</li>
+        <li><strong>Buy-in and payout split</strong> (e.g., winner-take-all vs. split among final survivors).</li>
+        <li><strong>Bye weeks:</strong> obviously don't pick a team on its bye &mdash; the grid and optimizer both gray these out.</li>
+      </ul>
+      <h3>Using this dashboard</h3>
+      <ul>
+        <li><strong>Strategy Board</strong> is your master reference &mdash; the whole season at a glance, color-coded by broadcast window so you can spot short weeks and travel spots.</li>
+        <li><strong>Our Picks</strong> tracks what you've used and locks in your weekly selection.</li>
+        <li><strong>Optimizer</strong> suggests a path that spreads your strong teams across the season instead of front-loading them.</li>
+        <li><strong>Rankings</strong> and <strong>Team Outlook</strong> help you sanity-check the model against your own read on a team.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Team metadata ----------
+  // espnId is ESPN's stable numeric team id (used for robust matching regardless of abbrev quirks)
+  const TEAMS = [
+    {ab:"ARI", espnId:22, name:"Arizona Cardinals", conf:"NFC", div:"West", color:"#97233f"},
+    {ab:"ATL", espnId:1,  name:"Atlanta Falcons",   conf:"NFC", div:"South", color:"#a71930"},
+    {ab:"BAL", espnId:33, name:"Baltimore Ravens",  conf:"AFC", div:"North", color:"#241773"},
+    {ab:"BUF", espnId:2,  name:"Buffalo Bills",     conf:"AFC", div:"East", color:"#00338d"},
+    {ab:"CAR", espnId:29, name:"Carolina Panthers", conf:"NFC", div:"South", color:"#0085ca"},
+    {ab:"CHI", espnId:3,  name:"Chicago Bears",     conf:"NFC", div:"North", color:"#0b162a"},
+    {ab:"CIN", espnId:4,  name:"Cincinnati Bengals",conf:"AFC", div:"North", color:"#fb4f14"},
+    {ab:"CLE", espnId:5,  name:"Cleveland Browns",  conf:"AFC", div:"North", color:"#311d00"},
+    {ab:"DAL", espnId:6,  name:"Dallas Cowboys",    conf:"NFC", div:"East", color:"#003594"},
+    {ab:"DEN", espnId:7,  name:"Denver Broncos",    conf:"AFC", div:"West", color:"#fb4f14"},
+    {ab:"DET", espnId:8,  name:"Detroit Lions",     conf:"NFC", div:"North", color:"#0076b6"},
+    {ab:"GB",  espnId:9,  name:"Green Bay Packers", conf:"NFC", div:"North", color:"#203731"},
+    {ab:"HOU", espnId:34, name:"Houston Texans",    conf:"AFC", div:"South", color:"#03202f"},
+    {ab:"IND", espnId:11, name:"Indianapolis Colts",conf:"AFC", div:"South", color:"#002c5f"},
+    {ab:"JAX", espnId:30, name:"Jacksonville Jaguars",conf:"AFC", div:"South", color:"#006778"},
+    {ab:"KC",  espnId:12, name:"Kansas City Chiefs",conf:"AFC", div:"West", color:"#e31837"},
+    {ab:"LV",  espnId:13, name:"Las Vegas Raiders", conf:"AFC", div:"West", color:"#000000"},
+    {ab:"LAC", espnId:24, name:"Los Angeles Chargers",conf:"AFC", div:"West", color:"#0080c6"},
+    {ab:"LAR", espnId:14, name:"Los Angeles Rams",  conf:"NFC", div:"West", color:"#003594"},
+    {ab:"MIA", espnId:15, name:"Miami Dolphins",    conf:"AFC", div:"East", color:"#008e97"},
+    {ab:"MIN", espnId:16, name:"Minnesota Vikings", conf:"NFC", div:"North", color:"#4f2683"},
+    {ab:"NE",  espnId:17, name:"New England Patriots",conf:"AFC", div:"East", color:"#002244"},
+    {ab:"NO",  espnId:18, name:"New Orleans Saints",conf:"NFC", div:"South", color:"#d3bc8d"},
+    {ab:"NYG", espnId:19, name:"New York Giants",   conf:"NFC", div:"East", color:"#0b2265"},
+    {ab:"NYJ", espnId:20, name:"New York Jets",     conf:"AFC", div:"East", color:"#125740"},
+    {ab:"PHI", espnId:21, name:"Philadelphia Eagles",conf:"NFC", div:"East", color:"#004c54"},
+    {ab:"PIT", espnId:23, name:"Pittsburgh Steelers",conf:"AFC", div:"North", color:"#ffb612"},
+    {ab:"SF",  espnId:25, name:"San Francisco 49ers",conf:"NFC", div:"West", color:"#aa0000"},
+    {ab:"SEA", espnId:26, name:"Seattle Seahawks",  conf:"NFC", div:"West", color:"#002244"},
+    {ab:"TB",  espnId:27, name:"Tampa Bay Buccaneers",conf:"NFC", div:"South", color:"#d50a0a"},
+    {ab:"TEN", espnId:10, name:"Tennessee Titans",  conf:"AFC", div:"South", color:"#0c2340"},
+    {ab:"WSH", espnId:28, name:"Washington Commanders",conf:"NFC", div:"East", color:"#5a1414"},
+  ];
+  const byId = {}; TEAMS.forEach(t=>byId[t.espnId]=t);
+  const byAb = {}; TEAMS.forEach(t=>byAb[t.ab]=t);
+
+  // 2025 final win% priors (from final standings) -> used as Bayesian prior for 2026 strength
+  const PRIOR_WP = {
+    ARI:0.176, ATL:0.471, BAL:0.471, BUF:0.706, CAR:0.471, CHI:0.647, CIN:0.353, CLE:0.294,
+    DAL:0.441, DEN:0.824, DET:0.529, GB:0.559, HOU:0.706, IND:0.471, JAX:0.765, KC:0.353,
+    LV:0.176, LAC:0.647, LAR:0.706, MIA:0.412, MIN:0.529, NE:0.824, NO:0.353, NYG:0.235,
+    NYJ:0.176, PHI:0.647, PIT:0.588, SF:0.706, SEA:0.824, TB:0.471, TEN:0.176, WSH:0.294
+  };
+  const PRIOR_STRENGTH = 6; // pseudo-games of weight given to the 2025 prior
+
+  // Known 2026 special dates / international sites (from published schedule reporting)
+  const SEASON_YEAR = 2026;
+  const SPECIAL_DATES = {
+    "2026-11-26": "tg",      // Thanksgiving (Thu)
+    "2026-11-27": "std",     // Black Friday - handled by day-of-week check instead
+    "2026-12-24": "xmas",    // Christmas Eve
+    "2026-12-25": "xmas",    // Christmas Day (Fri)
+  };
+  const INTL_CITIES = ["London","Melbourne","Rio de Janeiro","Madrid","Munich","Mexico City","Sao Paulo","Berlin"];
+
+  const CACHE_SCHED = "nfl_surv26_sched_v2";
+  const CACHE_STAMP = "nfl_surv26_sched_ts_v2";
+  const CACHE_TTL_MS = 1000*60*60*2; // 2 hours, so lines stay fresh through the week
+  const LEGACY_PICKS_KEY = "nfl_surv26_picks_v1"; // v1 single-entry key, migrated on first load
+  const ENTRIES_KEY = "nfl_surv26_entries_v1";
+  const ALL_PICKS_KEY = "nfl_surv26_allpicks_v1";
+  const ALL_HIGHLIGHTS_KEY = "nfl_surv26_allhighlights_v1";
+
+  let schedule = null; // {1: [...games], 2: [...], ...}
+  let teamWeek = {};   // teamAb -> {week: gameInfo}
+  let liveDataOk = false;
+
+  // ---------- Entries (multiple strategies/parlays per user) ----------
+  function loadEntriesState(){
+    let state;
+    try{ state = JSON.parse(localStorage.getItem(ENTRIES_KEY)||"null"); }catch(e){ state = null; }
+    if(!state || !state.list || !state.list.length){
+      const defaultId = "e1";
+      state = { list:[{id:defaultId, name:"Entry 1"}], activeId: defaultId };
+      // migrate legacy single-entry picks if present
+      const legacy = localStorage.getItem(LEGACY_PICKS_KEY);
+      if(legacy){
+        const all = {}; all[defaultId] = JSON.parse(legacy);
+        localStorage.setItem(ALL_PICKS_KEY, JSON.stringify(all));
+        localStorage.removeItem(LEGACY_PICKS_KEY);
+      }
+      localStorage.setItem(ENTRIES_KEY, JSON.stringify(state));
+    }
+    if(!state.list.some(e=>e.id===state.activeId)) state.activeId = state.list[0].id;
+    return state;
+  }
+  function saveEntriesState(state){ localStorage.setItem(ENTRIES_KEY, JSON.stringify(state)); }
+  function loadAllPicks(){
+    try{ return JSON.parse(localStorage.getItem(ALL_PICKS_KEY)||"{}"); }catch(e){ return {}; }
+  }
+  function saveAllPicks(all){ localStorage.setItem(ALL_PICKS_KEY, JSON.stringify(all)); }
+
+  // ---------- Research highlights ("circling" a game on the board) ----------
+  function loadAllHighlights(){
+    try{ return JSON.parse(localStorage.getItem(ALL_HIGHLIGHTS_KEY)||"{}"); }catch(e){ return {}; }
+  }
+  function saveAllHighlights(all){ localStorage.setItem(ALL_HIGHLIGHTS_KEY, JSON.stringify(all)); }
+  function loadHighlights(){
+    const state = loadEntriesState();
+    const all = loadAllHighlights();
+    return all[state.activeId] || {};
+  }
+  function saveHighlights(h){
+    const state = loadEntriesState();
+    const all = loadAllHighlights();
+    all[state.activeId] = h;
+    saveAllHighlights(all);
+  }
+  function toggleHighlight(ab, week){
+    const h = loadHighlights();
+    const key = ab+"-"+week;
+    if(h[key]) delete h[key]; else h[key] = true;
+    saveHighlights(h);
+    return !!h[key];
+  }
+
+  function renderEntrySelect(){
+    const state = loadEntriesState();
+    const sel = document.getElementById("entrySelect");
+    sel.innerHTML = state.list.map(e=>`<option value="${e.id}" ${e.id===state.activeId?"selected":""}>${escapeHtml(e.name)}</option>`).join("");
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+  document.getElementById("entrySelect").addEventListener("change", (e)=>{
+    const state = loadEntriesState();
+    state.activeId = e.target.value;
+    saveEntriesState(state);
+    renderAll();
+  });
+  document.getElementById("newEntryBtn").addEventListener("click", ()=>{
+    const name = prompt("Name this entry:", "Entry "+(loadEntriesState().list.length+1));
+    if(!name) return;
+    const state = loadEntriesState();
+    const id = "e"+Date.now().toString(36)+Math.floor(Math.random()*1000);
+    state.list.push({id, name});
+    state.activeId = id;
+    saveEntriesState(state);
+    renderAll();
+  });
+  document.getElementById("renameEntryBtn").addEventListener("click", ()=>{
+    const state = loadEntriesState();
+    const active = state.list.find(e=>e.id===state.activeId);
+    if(!active) return;
+    const name = prompt("Rename entry:", active.name);
+    if(!name) return;
+    active.name = name;
+    saveEntriesState(state);
+    renderEntrySelect();
+  });
+  document.getElementById("deleteEntryBtn").addEventListener("click", ()=>{
+    const state = loadEntriesState();
+    if(state.list.length<=1){ alert("You need at least one entry."); return; }
+    const active = state.list.find(e=>e.id===state.activeId);
+    if(!confirm(`Delete "${active.name}" and all its picks? This can't be undone.`)) return;
+    state.list = state.list.filter(e=>e.id!==state.activeId);
+    state.activeId = state.list[0].id;
+    saveEntriesState(state);
+    const all = loadAllPicks();
+    delete all[active.id];
+    saveAllPicks(all);
+    const allH = loadAllHighlights();
+    delete allH[active.id];
+    saveAllHighlights(allH);
+    renderAll();
+  });
+
+  function setStatus(text, mode){
+    document.getElementById("statusText").textContent = text;
+    const dot = document.getElementById("statusDot");
+    dot.className = "dot" + (mode==="loading" ? " loading" : mode==="err" ? " err" : "");
+  }
+
+  // ---------- Fetch live schedule from ESPN ----------
+  // Real 2026 regular-season week windows (per NFL's official calendar). ESPN's week=/seasontype=
+  // params are unreliable for a season that hasn't started yet, so we query explicit date ranges instead.
+  const WEEK_RANGES = {
+    1:["20260909","20260916"], 2:["20260916","20260923"], 3:["20260923","20260930"],
+    4:["20260930","20261007"], 5:["20261007","20261014"], 6:["20261014","20261021"],
+    7:["20261021","20261028"], 8:["20261028","20261104"], 9:["20261104","20261111"],
+    10:["20261111","20261118"], 11:["20261118","20261125"], 12:["20261125","20261202"],
+    13:["20261202","20261209"], 14:["20261209","20261216"], 15:["20261216","20261223"],
+    16:["20261223","20261230"], 17:["20261230","20270106"], 18:["20270106","20270113"],
+  };
+  async function fetchWeek(week){
+    const [start,end] = WEEK_RANGES[week];
+    const url = `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?limit=1000&dates=${start}-${end}`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    return res.json();
+  }
+
+  function classifyBroadcast(dateISO, shortName, venueCity, venueCountry, isNightGame){
+    const d = new Date(dateISO);
+    const dateKey = dateISO.slice(0,10);
+    const dow = d.getUTCDay(); // 0 Sun 1 Mon ... 4 Thu 5 Fri 6 Sat
+    if(SPECIAL_DATES[dateKey] === "tg" && dow===4) return "tg";
+    if(SPECIAL_DATES[dateKey] === "xmas") return "xmas";
+    if(dateKey === "2026-11-27") return "tg"; // Black Friday, part of TG window
+    if(venueCountry && venueCountry !== "USA" && venueCountry !== "US") return "intl";
+    if(venueCity && INTL_CITIES.some(c=>venueCity.includes(c))) return "intl";
+    if(dow===6) return "sat";
+    if(dow===1) return "mnf";
+    if(dow===4) return "tnf";
+    if(dow===0 && isNightGame) return "snf";
+    return "std";
+  }
+
+  function americanSpreadToWinProb(spread){
+    // spread negative = favorite by that many pts. Normal approx, NFL margin stdev ~13.5
+    if(spread===null || spread===undefined || isNaN(spread)) return null;
+    const z = (-spread)/13.5;
+    // standard normal CDF approx (Abramowitz-Stegun)
+    const t = 1/(1+0.2316419*Math.abs(z));
+    const d = 0.3989423*Math.exp(-z*z/2);
+    let p = d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+    p = z>0 ? 1-p : p;
+    return p;
+  }
+
+  async function loadSchedule(forceRefresh){
+    const cached = localStorage.getItem(CACHE_SCHED);
+    const ts = parseInt(localStorage.getItem(CACHE_STAMP)||"0",10);
+    if(!forceRefresh && cached && (Date.now()-ts) < CACHE_TTL_MS){
+      try{
+        schedule = JSON.parse(cached);
+        buildTeamWeekIndex();
+        liveDataOk = true;
+        setStatus("Schedule + DraftKings lines loaded (synced "+timeAgo(ts)+"). "+summaryLine(), "ok");
+        return;
+      }catch(e){/* fall through to refetch */}
+    }
+    setStatus("Fetching live 2026 schedule + DraftKings lines from ESPN\u2026", "loading");
+    schedule = {};
+    let gotAny = false;
+    for(let w=1; w<=18; w++){
+      try{
+        const data = await fetchWeek(w);
+        const events = (data && data.events) || [];
+        schedule[w] = events.map(ev=>{
+          const comp = ev.competitions && ev.competitions[0];
+          const competitors = (comp && comp.competitors) || [];
+          const home = competitors.find(c=>c.homeAway==="home");
+          const away = competitors.find(c=>c.homeAway==="away");
+          const homeId = home && parseInt(home.team.id,10);
+          const awayId = away && parseInt(away.team.id,10);
+          const broadcasts = (comp && comp.broadcasts) || [];
+          const shortName = broadcasts.length && broadcasts[0].names ? broadcasts[0].names.join("/") : (ev.status && ev.status.type && ev.status.type.shortDetail) || "";
+          const venue = comp && comp.venue;
+          const city = venue && venue.address && venue.address.city || "";
+          const country = venue && venue.address && venue.address.country || "USA";
+          const dateISO = ev.date;
+          const d = new Date(dateISO);
+          const hourUTC = d.getUTCHours();
+          const isNight = hourUTC >= 23 || hourUTC < 4; // rough evening-kickoff detector
+          const cls = classifyBroadcast(dateISO, shortName, city, country, isNight);
+          // ---- Odds: prefer DraftKings if multiple books are listed, else take whatever's first ----
+          let spread = null, favId = null, oddsDetails = null, oddsProvider = null, overUnder = null;
+          if(comp && comp.odds && comp.odds.length){
+            const homeAb = home && home.team.abbreviation;
+            const awayAb = away && away.team.abbreviation;
+            const dk = comp.odds.find(o=>o.provider && /draftkings/i.test(o.provider.name||"")) || comp.odds[0];
+            oddsProvider = dk.provider && dk.provider.name || null;
+            oddsDetails = dk.details || null;
+            overUnder = typeof dk.overUnder === "number" ? dk.overUnder : null;
+            if(dk.details){
+              const m = dk.details.match(/^([A-Z]{2,4})\s*(-?\d+(\.\d+)?)$/);
+              if(m){
+                const raw = m[1];
+                favId = (raw===homeAb) ? homeAb : (raw===awayAb) ? awayAb : raw;
+                spread = parseFloat(m[2]);
+              }
+            }
+            if(favId===null && dk.homeTeamOdds && dk.awayTeamOdds){
+              const mag = Math.abs(typeof dk.spread==="number" ? dk.spread : 0);
+              if(dk.homeTeamOdds.favorite){ favId = homeAb; spread = -mag; }
+              else if(dk.awayTeamOdds.favorite){ favId = awayAb; spread = -mag; }
+            }
+            if(favId===null && typeof dk.spread === "number" && dk.spread !== 0){
+              // fallback: ESPN's raw spread field is home-team-relative (negative = home favored)
+              if(dk.spread < 0){ favId = homeAb; spread = dk.spread; }
+              else { favId = awayAb; spread = -dk.spread; }
+            }
+          }
+          return {
+            week:w, dateISO, homeId, awayId, cls, shortName,
+            homeName: home && home.team.abbreviation,
+            awayName: away && away.team.abbreviation,
+            city, country,
+            spreadLine: oddsDetails, oddsProvider, overUnder,
+            spreadVal: spread, favAbbr: favId,
+            completed: ev.status && ev.status.type && ev.status.type.completed,
+            homeScore: home && parseInt(home.score,10),
+            awayScore: away && parseInt(away.score,10),
+          };
+        });
+        if(events.length) gotAny = true;
+      }catch(e){
+        schedule[w] = [];
+      }
+    }
+    liveDataOk = gotAny;
+    if(gotAny){
+      localStorage.setItem(CACHE_SCHED, JSON.stringify(schedule));
+      localStorage.setItem(CACHE_STAMP, String(Date.now()));
+      buildTeamWeekIndex();
+      setStatus("Live 2026 schedule + DraftKings lines loaded from ESPN (synced just now). "+summaryLine(), "ok");
+    } else {
+      setStatus("Couldn't reach ESPN's schedule feed from this browser (network/CORS). Try Refresh, or check your connection.", "err");
+    }
+  }
+
+  function summaryLine(){
+    let count=0, withLines=0;
+    Object.values(schedule||{}).forEach(arr=>(arr||[]).forEach(g=>{ count++; if(g.spreadVal!==null && g.spreadVal!==undefined) withLines++; }));
+    return count+" games indexed, "+withLines+" with a posted DK line.";
+  }
+
+  function timeAgo(ts){
+    const mins = Math.round((Date.now()-ts)/60000);
+    if(mins<1) return "just now";
+    if(mins<60) return mins+"m ago";
+    const hrs = Math.round(mins/60);
+    return hrs+"h ago";
+  }
+
+  function buildTeamWeekIndex(){
+    teamWeek = {};
+    TEAMS.forEach(t=>teamWeek[t.ab]={});
+    for(let w=1; w<=18; w++){
+      (schedule[w]||[]).forEach(g=>{
+        const home = byId[g.homeId], away = byId[g.awayId];
+        const isDivision = !!(home && away && home.conf===away.conf && home.div===away.div);
+        if(home) teamWeek[home.ab][w] = {opp:away?away.ab:"?", isHome:true, isDivision, game:g};
+        if(away) teamWeek[away.ab][w] = {opp:home?home.ab:"?", isHome:false, isDivision, game:g};
+      });
+    }
+  }
+
+  // ---------- Strength model ----------
+  function currentWP(ab){
+    // Blend prior with any completed 2026 results
+    let wins=0, games=0;
+    for(let w=1; w<=18; w++){
+      const tw = teamWeek[ab] && teamWeek[ab][w];
+      if(tw && tw.game.completed){
+        games++;
+        const g = tw.game;
+        const myScore = tw.isHome ? g.homeScore : g.awayScore;
+        const oppScore = tw.isHome ? g.awayScore : g.homeScore;
+        if(myScore>oppScore) wins++;
+        else if(myScore===oppScore) wins+=0.5;
+      }
+    }
+    const prior = PRIOR_WP[ab] !== undefined ? PRIOR_WP[ab] : 0.5;
+    return (prior*PRIOR_STRENGTH + wins) / (PRIOR_STRENGTH + games);
+  }
+
+  function log5(pa, pb){
+    const num = pa - pa*pb;
+    const den = pa + pb - 2*pa*pb;
+    if(den<=0) return 0.5;
+    return num/den;
+  }
+
+  function modelWinProb(ab, week){
+    const tw = teamWeek[ab] && teamWeek[ab][week];
+    if(!tw) return null; // bye or no game
+    const opp = tw.opp;
+    const myWP = currentWP(ab);
+    const oppWP = currentWP(opp) !== undefined ? currentWP(opp) : 0.5;
+    let p = log5(myWP, oppWP);
+    p += tw.isHome ? 0.04 : -0.04;
+    if(tw.game.cls === "intl" && !tw.isHome) p -= 0.02; // travel tax on "away" team of a neutral-site intl game
+    if(tw.game.cls === "tnf") p -= 0.015; // short week
+    // Familiarity/chaos shrink toward a coin flip: division rivals know each other, and
+    // primetime/holiday/international windows historically run closer than the raw talent gap suggests.
+    // Real market lines already price most of this in, so this only applies to our own model-only estimate.
+    if(tw.isDivision) p = 0.5 + (p-0.5)*0.82;
+    if(tw.game.cls === "snf" || tw.game.cls === "mnf") p = 0.5 + (p-0.5)*0.93;
+    if(tw.game.cls === "tg" || tw.game.cls === "xmas") p = 0.5 + (p-0.5)*0.90;
+    if(tw.game.cls === "intl") p = 0.5 + (p-0.5)*0.90;
+    p = Math.min(0.97, Math.max(0.03, p));
+    return p;
+  }
+
+  function blendedWinProb(ab, week){
+    const tw = teamWeek[ab] && teamWeek[ab][week];
+    if(!tw) return null;
+    const g = tw.game;
+    if(g.spreadVal !== null && g.spreadVal !== undefined && !isNaN(g.spreadVal)){
+      // spreadVal is relative to favAbbr (negative = favorite). Determine if 'ab' is the favorite.
+      const favAb = g.favAbbr;
+      let lineForAb = null;
+      if(favAb === ab) lineForAb = g.spreadVal;
+      else if(favAb) lineForAb = -g.spreadVal;
+      if(lineForAb !== null){
+        const p = americanSpreadToWinProb(lineForAb);
+        if(p!==null) return {p, source:"line"};
+      }
+    }
+    const p = modelWinProb(ab, week);
+    return p===null ? null : {p, source:"model"};
+  }
+
+  // Returns the actual DK spread text relative to this team (e.g. "-3.5" or "+6.5"), or null if no line posted yet.
+  function lineTextForTeam(ab, week){
+    const tw = teamWeek[ab] && teamWeek[ab][week];
+    if(!tw) return null;
+    const g = tw.game;
+    if(g.spreadVal===null || g.spreadVal===undefined || isNaN(g.spreadVal) || !g.favAbbr) return null;
+    const val = g.favAbbr === ab ? g.spreadVal : -g.spreadVal;
+    const sign = val>0 ? "+" : "";
+    return `${sign}${val}`;
+  }
+
+  // Returns short tags describing why a pick might be riskier than its win% alone suggests.
+  function riskTags(tw){
+    if(!tw) return [];
+    const tags = [];
+    if(tw.isDivision) tags.push("DIV");
+    if(tw.game.cls==="snf") tags.push("SNF");
+    if(tw.game.cls==="mnf") tags.push("MNF");
+    if(tw.game.cls==="tnf") tags.push("TNF");
+    if(tw.game.cls==="tg") tags.push("THXGVG");
+    if(tw.game.cls==="xmas") tags.push("XMAS");
+    if(tw.game.cls==="intl") tags.push("INTL");
+    if(!tw.isHome) tags.push("ROAD");
+    return tags;
+  }
+  // A 0-1 "survivor stability" multiplier: lower = more historically chaos-prone spot
+  // (primetime letdowns/upsets, holiday-week trap games, international travel, division familiarity, being on the road).
+  // Used to steer the Optimizer, not to change the displayed win probability itself.
+  function survivorStability(tw){
+    if(!tw) return 1;
+    let s = 1;
+    const cls = tw.game.cls;
+    if(cls==="snf" || cls==="mnf") s *= 0.94;
+    if(cls==="tg" || cls==="xmas") s *= 0.92;
+    if(cls==="intl") s *= 0.93;
+    if(cls==="sat") s *= 0.97;
+    if(tw.isDivision) s *= 0.90;
+    if(!tw.isHome) s *= 0.95;
+    return s;
+  }
+
+  // ---------- UI: Board ----------
+  function clsColor(cls){
+    return {snf:"c-snf",mnf:"c-mnf",tnf:"c-tnf",tg:"c-tg",xmas:"c-xmas",intl:"c-intl",sat:"c-sat",std:"c-std"}[cls] || "c-std";
+  }
+
+  function renderBoard(){
+    const thead = document.querySelector("#boardTable thead");
+    const tbody = document.querySelector("#boardTable tbody");
+    let headHtml = "<tr><th class='team-col'>Team</th>";
+    for(let w=1; w<=18; w++) headHtml += `<th>Wk${w}</th>`;
+    headHtml += "</tr>";
+    thead.innerHTML = headHtml;
+
+    const usedTeams = getUsedTeamsForActiveEntry();
+    const showUsed = document.getElementById("showUsedToggle").checked;
+    const note = document.getElementById("boardUsedNote");
+    note.textContent = usedTeams.size
+      ? `${usedTeams.size} team${usedTeams.size===1?"":"s"} already used by this entry (${[...usedTeams].join(", ")})${showUsed?"":" \u2014 hidden below"}.`
+      : "No teams used yet by this entry.";
+
+    const highlights = loadHighlights();
+    const sorted = [...TEAMS]
+      .filter(t=>showUsed || !usedTeams.has(t.ab))
+      .sort((a,b)=>a.ab.localeCompare(b.ab));
+    let bodyHtml = "";
+    sorted.forEach(t=>{
+      const rowUsed = usedTeams.has(t.ab);
+      bodyHtml += `<tr style="${rowUsed?"opacity:0.4;":""}"><td class="team-col" style="color:${t.color==='#000000'?'#ddd':t.color}">${t.ab}${rowUsed?" \u2713":""}</td>`;
+      for(let w=1; w<=18; w++){
+        const tw = teamWeek[t.ab] && teamWeek[t.ab][w];
+        if(!tw){
+          bodyHtml += `<td><span class="cell bye">BYE</span></td>`;
+        } else {
+          const bw = blendedWinProb(t.ab, w);
+          const lineTxt = lineTextForTeam(t.ab, w);
+          const pct = bw ? Math.round(bw.p*100) : null;
+          const label = (tw.isHome?"":"@") + tw.opp;
+          const tags = riskTags(tw);
+          const chaosFlag = survivorStability(tw) < 0.85 ? "\u26a0\ufe0f" : "";
+          const isCircled = !!highlights[t.ab+"-"+w];
+          const tipParts = [];
+          tipParts.push(lineTxt ? `${tw.game.oddsProvider||"Book"}: ${tw.game.spreadLine||lineTxt}` : (pct!==null ? `Model estimate: ${pct}%` : ""));
+          if(tags.length) tipParts.push("Survivor risk: "+tags.join(", "));
+          tipParts.push("Click to "+(isCircled?"un-circle":"circle")+" this pick");
+          const tip = tipParts.filter(Boolean).join(" | ");
+          const sourceClass = lineTxt ? "has-line" : (pct!==null ? "is-model" : "");
+          const display = (lineTxt ? `${label} ${lineTxt}` : (pct!==null ? `${label} (~${pct}%)` : label)) + (chaosFlag?" "+chaosFlag:"");
+          bodyHtml += `<td><span class="cell circle-target ${clsColor(tw.game.cls)} ${sourceClass} ${isCircled?"circled":""}" title="${tip}" data-team="${t.ab}" data-week="${w}">${display}</span></td>`;
+        }
+      }
+      bodyHtml += "</tr>";
+    });
+    tbody.innerHTML = bodyHtml || `<tr><td style="padding:14px;">All teams used by this entry are hidden. Toggle "show used teams" above to see them.</td></tr>`;
+  }
+  document.getElementById("showUsedToggle").addEventListener("change", ()=>{ if(liveDataOk) renderBoard(); });
+  document.getElementById("clearCirclesBtn").addEventListener("click", ()=>{
+    const state = loadEntriesState();
+    const active = state.list.find(e=>e.id===state.activeId);
+    if(confirm(`Clear all circled picks for "${active?active.name:"this entry"}"?`)){
+      saveHighlights({});
+      if(liveDataOk) renderBoard();
+    }
+  });
+  document.querySelector("#boardTable tbody").addEventListener("click", (e)=>{
+    const cell = e.target.closest(".circle-target");
+    if(!cell) return;
+    const ab = cell.getAttribute("data-team");
+    const week = parseInt(cell.getAttribute("data-week"),10);
+    const nowCircled = toggleHighlight(ab, week);
+    cell.classList.toggle("circled", nowCircled);
+  });
+
+  // ---------- UI: Picks (entry-scoped) ----------
+  function loadPicks(){
+    const state = loadEntriesState();
+    const all = loadAllPicks();
+    return all[state.activeId] || {};
+  }
+  function savePicks(p){
+    const state = loadEntriesState();
+    const all = loadAllPicks();
+    all[state.activeId] = p;
+    saveAllPicks(all);
+  }
+  function getUsedTeamsForActiveEntry(){
+    return new Set(Object.values(loadPicks()).filter(Boolean));
+  }
+
+  function renderPicks(){
+    const picks = loadPicks();
+    const usedTeams = new Set(Object.values(picks).filter(Boolean));
+    let html = "";
+    for(let w=1; w<=18; w++){
+      const availableTeams = TEAMS.filter(t=>{
+        const hasGame = teamWeek[t.ab] && teamWeek[t.ab][w];
+        return hasGame && (!usedTeams.has(t.ab) || picks[w]===t.ab);
+      }).sort((a,b)=>{
+        const pa = blendedWinProb(a.ab,w); const pb = blendedWinProb(b.ab,w);
+        return (pb?pb.p:0) - (pa?pa.p:0);
+      });
+      const currentPick = picks[w] || "";
+      let options = `<option value="">&mdash; no pick &mdash;</option>`;
+      availableTeams.forEach(t=>{
+        const bw = blendedWinProb(t.ab, w);
+        const lineTxt = lineTextForTeam(t.ab, w);
+        const pct = bw ? Math.round(bw.p*100) : null;
+        const label = lineTxt ? `DK ${lineTxt}` : (pct!==null ? `~${pct}%` : "");
+        options += `<option value="${t.ab}" ${t.ab===currentPick?"selected":""}>${t.ab} ${label}</option>`;
+      });
+      const confPick = currentPick ? blendedWinProb(currentPick, w) : null;
+      const confPct = confPick ? Math.round(confPick.p*100) : 0;
+      const confLine = currentPick ? lineTextForTeam(currentPick, w) : null;
+      html += `<div class="pickrow">
+        <span class="wk-label">Wk ${w}</span>
+        <select data-week="${w}" class="pick-select" style="flex:1;">${options}</select>
+        <div class="conf-bar"><div class="conf-fill" style="width:${confPct}%"></div></div>
+        <span style="width:56px; text-align:right; font-size:11px;">${currentPick?(confLine?`DK ${confLine}`:confPct+"%"):""}</span>
+      </div>`;
+    }
+    document.getElementById("picksList").innerHTML = html;
+    document.querySelectorAll(".pick-select").forEach(sel=>{
+      sel.addEventListener("change", (e)=>{
+        const w = e.target.getAttribute("data-week");
+        const val = e.target.value;
+        const p = loadPicks();
+        if(val) p[w]=val; else delete p[w];
+        savePicks(p);
+        renderPicks();
+        if(document.getElementById("tab-board").classList.contains("active")) renderBoard();
+      });
+    });
+  }
+
+  document.getElementById("clearPicksBtn").addEventListener("click", ()=>{
+    const state = loadEntriesState();
+    const active = state.list.find(e=>e.id===state.activeId);
+    if(confirm(`Clear all saved picks for "${active?active.name:"this entry"}"?`)){
+      savePicks({});
+      renderPicks();
+      renderBoard();
+    }
+  });
+
+  // ---------- UI: Optimizer ----------
+  function runOptimizer(){
+    const picks = loadPicks();
+    const lockedWeeks = {};
+    Object.keys(picks).forEach(w=>{ if(picks[w]) lockedWeeks[w]=picks[w]; });
+
+    // candidate list: for each team, weeks where it plays, sorted by prob desc, count how many "strong" (>=65%) weeks it has -> scarcity
+    const teamStrongCount = {};
+    TEAMS.forEach(t=>{
+      let count=0;
+      for(let w=1; w<=18; w++){
+        const bw = blendedWinProb(t.ab,w);
+        if(bw && bw.p>=0.62) count++;
+      }
+      teamStrongCount[t.ab] = Math.max(count,1);
+    });
+
+    const candidates = [];
+    TEAMS.forEach(t=>{
+      for(let w=1; w<=18; w++){
+        const bw = blendedWinProb(t.ab,w);
+        if(!bw) continue;
+        const tw = teamWeek[t.ab][w];
+        const scarcity = 1/teamStrongCount[t.ab];
+        const stability = survivorStability(tw);
+        const value = bw.p * (1 + scarcity*0.6) * Math.pow(stability, 0.6);
+        candidates.push({team:t.ab, week:w, p:bw.p, value, tags:riskTags(tw)});
+      }
+    });
+    candidates.sort((a,b)=>b.value-a.value);
+
+    const usedTeam = new Set();
+    const usedWeek = new Set();
+    const path = {};
+    Object.keys(lockedWeeks).forEach(w=>{
+      const wn = parseInt(w);
+      path[w] = {team:lockedWeeks[w], p: (blendedWinProb(lockedWeeks[w], wn)||{p:null}).p, locked:true, tags:riskTags(teamWeek[lockedWeeks[w]] && teamWeek[lockedWeeks[w]][wn])};
+      usedTeam.add(lockedWeeks[w]); usedWeek.add(wn);
+    });
+    candidates.forEach(c=>{
+      if(usedWeek.has(c.week) || usedTeam.has(c.team)) return;
+      path[c.week] = {team:c.team, p:c.p, locked:false, tags:c.tags};
+      usedTeam.add(c.team); usedWeek.add(c.week);
+    });
+
+    let html = "";
+    let survivalProduct = 1;
+    for(let w=1; w<=18; w++){
+      const entry = path[w];
+      if(!entry){
+        html += `<div class="opt-week"><span class="wk-label">Wk ${w}</span><span class="muted">no viable team left</span></div>`;
+        continue;
+      }
+      if(entry.p) survivalProduct *= entry.p;
+      const pct = entry.p ? Math.round(entry.p*100) : "?";
+      const lineTxt = lineTextForTeam(entry.team, w);
+      const tagStr = (entry.tags && entry.tags.length) ? ` <span class="muted">[${entry.tags.join(" \u00b7 ")}]</span>` : "";
+      html += `<div class="opt-week"><span class="wk-label">Wk ${w}</span>
+        <span class="team-chip" style="background:${(byAb[entry.team]||{}).color||'#333'}">${entry.team}</span>
+        <span class="conf-bar"><div class="conf-fill" style="width:${pct}%"></div></span>
+        <span style="font-size:11px;">${lineTxt?`DK ${lineTxt} &middot; `:""}${pct}%${entry.locked?" &middot; locked":""}${tagStr}</span>
+      </div>`;
+    }
+    html = `<div class="muted" style="margin-bottom:8px;">Full-season survival probability at this path: <strong>${(survivalProduct*100).toFixed(2)}%</strong> (illustrative &mdash; real variance is much higher than the model captures). Path also weighs division games, primetime, holiday windows, and international trips as extra-chaos spots &mdash; see tags.</div>` + html;
+    document.getElementById("optResult").innerHTML = html;
+  }
+  document.getElementById("runOptBtn").addEventListener("click", runOptimizer);
+
+  // ---------- UI: Rankings ----------
+  function renderRankings(){
+    const ranked = TEAMS.map(t=>({...t, wp:currentWP(t.ab)})).sort((a,b)=>b.wp-a.wp);
+    let html = "";
+    ranked.forEach((t,i)=>{
+      html += `<div class="rank-row">
+        <span class="rank-num">${i+1}</span>
+        <span class="team-chip" style="background:${t.color}">${t.ab}</span>
+        <span style="flex:1;">${t.name}</span>
+        <span class="conf-bar"><div class="conf-fill" style="width:${Math.round(t.wp*100)}%"></div></span>
+        <span style="width:40px; text-align:right; font-size:12px;">${Math.round(t.wp*100)}%</span>
+      </div>`;
+    });
+    document.getElementById("rankingsList").innerHTML = html;
+  }
+
+  // ---------- UI: Outlook ----------
+  function renderOutlookOptions(){
+    const sel = document.getElementById("teamSelect");
+    sel.innerHTML = [...TEAMS].sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option value="${t.ab}">${t.name}</option>`).join("");
+    sel.addEventListener("change", ()=>renderOutlook(sel.value));
+  }
+  function renderOutlook(ab){
+    if(!ab) return;
+    const t = byAb[ab];
+    let cellsHtml = "";
+    for(let w=1; w<=18; w++){
+      const tw = teamWeek[ab] && teamWeek[ab][w];
+      if(!tw){
+        cellsHtml += `<div class="outlook-cell"><span class="wk">Wk${w}</span>BYE</div>`;
+        continue;
+      }
+      const bw = blendedWinProb(ab,w);
+      const pct = bw ? Math.round(bw.p*100) : null;
+      const lineTxt = lineTextForTeam(ab, w);
+      const tags = riskTags(tw);
+      const diffClass = pct===null ? "" : pct>=60 ? "diff-easy" : pct>=45 ? "diff-mid" : "diff-hard";
+      cellsHtml += `<div class="outlook-cell ${diffClass}" title="${tags.length?'Risk: '+tags.join(', '):''}"><span class="wk">Wk${w}</span>${tw.isHome?"":"@"}${tw.opp}<br>${lineTxt?`DK ${lineTxt}`:(pct!==null?"~"+pct+"%":"&mdash;")}${tags.length?`<br><span style="font-size:8.5px; color:var(--gold);">${tags.join(" \u00b7 ")}</span>`:""}</div>`;
+    }
+    const wp = currentWP(ab);
+    document.getElementById("outlookBody").innerHTML = `
+      <h3 style="color:${t.color==='#000000'?'#ddd':t.color}">${t.name} &middot; ${t.conf} ${t.div}</h3>
+      <p class="muted">Blended strength rating: <strong>${Math.round(wp*100)}%</strong> win rate (2025 finish blended with 2026 results as they come in).</p>
+      <div class="outlook-grid">${cellsHtml}</div>
+      <p class="footnote">Green edge = favorable spot (&ge;60% model win prob), gold = coin-flip range, red = tough spot.</p>
+    `;
+  }
+
+  // ---------- Tabs ----------
+  document.querySelectorAll("nav.tabs button").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.remove("active"));
+      document.querySelectorAll("section.panel").forEach(p=>p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
+      refreshActiveTab(btn.dataset.tab);
+    });
+  });
+
+  function refreshActiveTab(tab){
+    if(!liveDataOk) return;
+    if(tab==="board") renderBoard();
+    else if(tab==="picks") renderPicks();
+    else if(tab==="rankings") renderRankings();
+    else if(tab==="outlook"){
+      const sel = document.getElementById("teamSelect");
+      if(sel.value) renderOutlook(sel.value);
+    }
+  }
+
+  document.getElementById("refreshBtn").addEventListener("click", async ()=>{
+    await loadSchedule(true);
+    renderAll();
+  });
+
+  function renderAll(){
+    renderEntrySelect();
+    if(!liveDataOk){
+      document.getElementById("boardTable").innerHTML = "<tr><td style='padding:16px;'>No schedule data available yet.</td></tr>";
+      return;
+    }
+    renderBoard();
+    renderPicks();
+    renderRankings();
+    renderOutlookOptions();
+    const sel = document.getElementById("teamSelect");
+    if(sel.options.length) renderOutlook(sel.value);
+  }
+
+  // ---------- Boot ----------
+  renderEntrySelect(); // show entry picker immediately, even before schedule loads
+  (async function boot(){
+    await loadSchedule(false);
+    renderAll();
+  })();
+
+})();
+</script>
+</body>
+</html>
