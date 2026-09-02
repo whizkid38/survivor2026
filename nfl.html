@@ -128,6 +128,10 @@
     display:inline-flex; align-items:center; gap:6px; font-weight:800; padding:3px 8px;
     border-radius:5px; font-size:12px; min-width:44px; justify-content:center;
   }
+  .team-badge{
+    display:inline-block; padding:2px 7px; border-radius:4px; font-weight:800;
+    font-size:11px; letter-spacing:0.3px;
+  }
   .outlook-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:6px; margin-top:10px;}
   .outlook-cell{background:var(--card-bright); border-radius:5px; padding:6px 4px; text-align:center; font-size:10.5px;}
   .outlook-cell .wk{color:var(--chalk-dim); font-size:9px; display:block;}
@@ -216,7 +220,7 @@
   <section class="panel" id="tab-optimizer">
     <div class="card">
       <h2>Optimizer</h2>
-      <p class="muted">Suggests a full-season path that banks your safest teams across the weeks where they're most favored, instead of burning your best team in Week 1. It also discounts division games, primetime (SNF/MNF), holiday windows (Thanksgiving/Christmas), international games, and road spots &mdash; these run more chaotic than their raw win% suggests, so the optimizer steers toward them only when nothing safer is available. Respects any picks you've already locked in on the Our Picks tab. This is a heuristic, not gospel &mdash; adjust for your own gut.</p>
+      <p class="muted">Suggests a full-season path, filling the toughest weeks first so no week ever gets stuck with a weak team just because a stronger team was being saved for its own best matchup elsewhere \u2014 it always takes the best team actually available for whichever week needs one most. It also discounts division games, primetime (SNF/MNF), holiday windows (Thanksgiving/Christmas), international games, and road spots when comparing options within a week. Respects any picks you've already locked in on the Our Picks tab. This is a heuristic, not gospel &mdash; adjust for your own gut.</p>
       <button class="btn" id="runOptBtn">Generate Suggested Path</button>
       <div id="optResult" style="margin-top:12px;"></div>
       <p class="footnote">Method: each team-week is scored by win probability (blended model + live DK line when posted), times a scarcity weight for how replaceable that team is later in the season, times a stability discount for the risk factors above. Weeks are then assigned greedily, highest-value first, one team per season, one pick per week.</p>
@@ -313,6 +317,16 @@
   const byId = {}; TEAMS.forEach(t=>byId[t.espnId]=t);
   const byAb = {}; TEAMS.forEach(t=>byAb[t.ab]=t);
 
+  // Picks readable text (black/white) for a colored badge background, since raw team colors
+  // (navy blues, GB's dark green, etc.) are unreadable as plain text on the dark app background.
+  function chipTextColor(hex){
+    if(!hex) return "#fff";
+    const h = hex.replace("#","");
+    const r = parseInt(h.substr(0,2),16), g = parseInt(h.substr(2,2),16), b = parseInt(h.substr(4,2),16);
+    const lum = (0.299*r + 0.587*g + 0.114*b)/255;
+    return lum > 0.6 ? "#111" : "#fff";
+  }
+
   // 2025 final win% priors (from final standings) -> used as Bayesian prior for 2026 strength
   const PRIOR_WP = {
     ARI:0.176, ATL:0.471, BAL:0.471, BUF:0.706, CAR:0.471, CHI:0.647, CIN:0.353, CLE:0.294,
@@ -333,7 +347,16 @@
   const INTL_CITIES = ["London","Melbourne","Rio de Janeiro","Madrid","Munich","Mexico City","Sao Paulo","Berlin"];
 
   const CACHE_SCHED = "nfl_surv26_sched_v2";
+
+  // Guards against storage being blocked (private browsing, quota full, embedded webviews) so a
+  // write failure doesn't abort the rest of a click handler (e.g. leaving the UI showing a pick
+  // that didn't actually save). Callers can check the return value if they want to warn the user.
+  function safeLSSet(key, value){
+    try{ localStorage.setItem(key, value); return true; }
+    catch(e){ console.warn("Storage write failed for", key, e); return false; }
+  }
   const CACHE_STAMP = "nfl_surv26_sched_ts_v2";
+  const CACHE_FAILED = "nfl_surv26_sched_failed_v2";
   const CACHE_TTL_MS = 1000*60*60*2; // 2 hours, so lines stay fresh through the week
   const LEGACY_PICKS_KEY = "nfl_surv26_picks_v1"; // v1 single-entry key, migrated on first load
   const ENTRIES_KEY = "nfl_surv26_entries_v1";
@@ -343,6 +366,7 @@
   let schedule = null; // {1: [...games], 2: [...], ...}
   let teamWeek = {};   // teamAb -> {week: gameInfo}
   let liveDataOk = false;
+  let lastFailedWeeks = []; // weeks that failed to fetch (blank on board != real bye)
 
   // ---------- Entries (multiple strategies/parlays per user) ----------
   function loadEntriesState(){
@@ -354,26 +378,28 @@
       // migrate legacy single-entry picks if present
       const legacy = localStorage.getItem(LEGACY_PICKS_KEY);
       if(legacy){
-        const all = {}; all[defaultId] = JSON.parse(legacy);
-        localStorage.setItem(ALL_PICKS_KEY, JSON.stringify(all));
+        try{
+          const all = {}; all[defaultId] = JSON.parse(legacy);
+          safeLSSet(ALL_PICKS_KEY, JSON.stringify(all));
+        }catch(e){ /* corrupted legacy data, nothing to migrate */ }
         localStorage.removeItem(LEGACY_PICKS_KEY);
       }
-      localStorage.setItem(ENTRIES_KEY, JSON.stringify(state));
+      safeLSSet(ENTRIES_KEY, JSON.stringify(state));
     }
     if(!state.list.some(e=>e.id===state.activeId)) state.activeId = state.list[0].id;
     return state;
   }
-  function saveEntriesState(state){ localStorage.setItem(ENTRIES_KEY, JSON.stringify(state)); }
+  function saveEntriesState(state){ safeLSSet(ENTRIES_KEY, JSON.stringify(state)); }
   function loadAllPicks(){
     try{ return JSON.parse(localStorage.getItem(ALL_PICKS_KEY)||"{}"); }catch(e){ return {}; }
   }
-  function saveAllPicks(all){ localStorage.setItem(ALL_PICKS_KEY, JSON.stringify(all)); }
+  function saveAllPicks(all){ safeLSSet(ALL_PICKS_KEY, JSON.stringify(all)); }
 
   // ---------- Research highlights ("circling" a game on the board) ----------
   function loadAllHighlights(){
     try{ return JSON.parse(localStorage.getItem(ALL_HIGHLIGHTS_KEY)||"{}"); }catch(e){ return {}; }
   }
-  function saveAllHighlights(all){ localStorage.setItem(ALL_HIGHLIGHTS_KEY, JSON.stringify(all)); }
+  function saveAllHighlights(all){ safeLSSet(ALL_HIGHLIGHTS_KEY, JSON.stringify(all)); }
   function loadHighlights(){
     const state = loadEntriesState();
     const all = loadAllHighlights();
@@ -468,10 +494,21 @@
     return res.json();
   }
 
+  // Converts a UTC ISO timestamp to its US-Eastern calendar date/hour, since ESPN's `date`
+  // field is UTC and NFL night games (8:15-8:20pm ET) roll into the next UTC calendar day.
+  // Using raw getUTCDay() would misclassify SNF/MNF/TNF games as happening a day later than
+  // they actually do in the US. DST for 2026 ends Sunday Nov 1 (2am ET), so games before
+  // that use EDT (UTC-4) and games on/after it use EST (UTC-5).
+  const DST_END_2026_UTC = Date.UTC(2026,10,1,6,0,0); // Nov 1, 2026 06:00 UTC ~= 2am ET
+  function easternParts(dateISO){
+    const utcMs = new Date(dateISO).getTime();
+    const offsetHours = utcMs < DST_END_2026_UTC ? 4 : 5; // EDT vs EST
+    const et = new Date(utcMs - offsetHours*3600*1000);
+    return { dow: et.getUTCDay(), dateKey: et.toISOString().slice(0,10), hour: et.getUTCHours() };
+  }
+
   function classifyBroadcast(dateISO, shortName, venueCity, venueCountry, isNightGame){
-    const d = new Date(dateISO);
-    const dateKey = dateISO.slice(0,10);
-    const dow = d.getUTCDay(); // 0 Sun 1 Mon ... 4 Thu 5 Fri 6 Sat
+    const {dow, dateKey} = easternParts(dateISO);
     if(SPECIAL_DATES[dateKey] === "tg" && dow===4) return "tg";
     if(SPECIAL_DATES[dateKey] === "xmas") return "xmas";
     if(dateKey === "2026-11-27") return "tg"; // Black Friday, part of TG window
@@ -504,13 +541,16 @@
         schedule = JSON.parse(cached);
         buildTeamWeekIndex();
         liveDataOk = true;
-        setStatus("Schedule + DraftKings lines loaded (synced "+timeAgo(ts)+"). "+summaryLine(), "ok");
+        try{ lastFailedWeeks = JSON.parse(localStorage.getItem(CACHE_FAILED)||"[]"); }catch(e2){ lastFailedWeeks = []; }
+        const failNote = lastFailedWeeks.length ? ` \u26a0\ufe0f Week${lastFailedWeeks.length>1?"s":""} ${lastFailedWeeks.join(", ")} didn't load last sync (blank \u2260 real bye) \u2014 hit Refresh to retry.` : "";
+        setStatus("Schedule + DraftKings lines loaded (synced "+timeAgo(ts)+"). "+summaryLine()+failNote, lastFailedWeeks.length ? "err" : "ok");
         return;
       }catch(e){/* fall through to refetch */}
     }
     setStatus("Fetching live 2026 schedule + DraftKings lines from ESPN\u2026", "loading");
     schedule = {};
     let gotAny = false;
+    const failedWeeks = [];
     for(let w=1; w<=18; w++){
       try{
         const data = await fetchWeek(w);
@@ -528,9 +568,8 @@
           const city = venue && venue.address && venue.address.city || "";
           const country = venue && venue.address && venue.address.country || "USA";
           const dateISO = ev.date;
-          const d = new Date(dateISO);
-          const hourUTC = d.getUTCHours();
-          const isNight = hourUTC >= 23 || hourUTC < 4; // rough evening-kickoff detector
+          const {hour: hourET} = easternParts(dateISO);
+          const isNight = hourET >= 19; // 7pm ET or later counts as a primetime-style kickoff
           const cls = classifyBroadcast(dateISO, shortName, city, country, isNight);
           // ---- Odds: prefer DraftKings if multiple books are listed, else take whatever's first ----
           let spread = null, favId = null, oddsDetails = null, oddsProvider = null, overUnder = null;
@@ -575,14 +614,18 @@
         if(events.length) gotAny = true;
       }catch(e){
         schedule[w] = [];
+        failedWeeks.push(w);
       }
     }
     liveDataOk = gotAny;
+    lastFailedWeeks = failedWeeks;
     if(gotAny){
-      localStorage.setItem(CACHE_SCHED, JSON.stringify(schedule));
-      localStorage.setItem(CACHE_STAMP, String(Date.now()));
+      safeLSSet(CACHE_SCHED, JSON.stringify(schedule));
+      safeLSSet(CACHE_STAMP, String(Date.now()));
+      safeLSSet(CACHE_FAILED, JSON.stringify(failedWeeks));
       buildTeamWeekIndex();
-      setStatus("Live 2026 schedule + DraftKings lines loaded from ESPN (synced just now). "+summaryLine(), "ok");
+      const failNote = failedWeeks.length ? ` \u26a0\ufe0f Week${failedWeeks.length>1?"s":""} ${failedWeeks.join(", ")} didn't load (shown as blank, not a real bye) \u2014 hit Refresh to retry.` : "";
+      setStatus("Live 2026 schedule + DraftKings lines loaded from ESPN (synced just now). "+summaryLine()+failNote, failedWeeks.length ? "err" : "ok");
     } else {
       setStatus("Couldn't reach ESPN's schedule feed from this browser (network/CORS). Try Refresh, or check your connection.", "err");
     }
@@ -671,7 +714,8 @@
       const favAb = g.favAbbr;
       let lineForAb = null;
       if(favAb === ab) lineForAb = g.spreadVal;
-      else if(favAb) lineForAb = -g.spreadVal;
+      else if(favAb === tw.opp) lineForAb = -g.spreadVal;
+      // if favAb matches neither side (unexpected data), fall through to the model instead of guessing
       if(lineForAb !== null){
         const p = americanSpreadToWinProb(lineForAb);
         if(p!==null) return {p, source:"line"};
@@ -749,11 +793,13 @@
     let bodyHtml = "";
     sorted.forEach(t=>{
       const rowUsed = usedTeams.has(t.ab);
-      bodyHtml += `<tr style="${rowUsed?"opacity:0.4;":""}"><td class="team-col" style="color:${t.color==='#000000'?'#ddd':t.color}">${t.ab}${rowUsed?" \u2713":""}</td>`;
+      bodyHtml += `<tr style="${rowUsed?"opacity:0.4;":""}"><td class="team-col"><span class="team-badge" style="background:${t.color}; color:${chipTextColor(t.color)};">${t.ab}</span>${rowUsed?" \u2713":""}</td>`;
       for(let w=1; w<=18; w++){
         const tw = teamWeek[t.ab] && teamWeek[t.ab][w];
         if(!tw){
-          bodyHtml += `<td><span class="cell bye">BYE</span></td>`;
+          bodyHtml += lastFailedWeeks.includes(w)
+            ? `<td><span class="cell bye" title="Week ${w} failed to load from ESPN \u2014 this isn't necessarily a bye, hit Refresh">N/A \u26a0\ufe0f</span></td>`
+            : `<td><span class="cell bye">BYE</span></td>`;
         } else {
           const bw = blendedWinProb(t.ab, w);
           const lineTxt = lineTextForTeam(t.ab, w);
@@ -871,47 +917,61 @@
     const lockedWeeks = {};
     Object.keys(picks).forEach(w=>{ if(picks[w]) lockedWeeks[w]=picks[w]; });
 
-    // candidate list: for each team, weeks where it plays, sorted by prob desc, count how many "strong" (>=65%) weeks it has -> scarcity
-    const teamStrongCount = {};
-    TEAMS.forEach(t=>{
-      let count=0;
-      for(let w=1; w<=18; w++){
-        const bw = blendedWinProb(t.ab,w);
-        if(bw && bw.p>=0.62) count++;
-      }
-      teamStrongCount[t.ab] = Math.max(count,1);
-    });
-
-    const candidates = [];
-    TEAMS.forEach(t=>{
-      for(let w=1; w<=18; w++){
-        const bw = blendedWinProb(t.ab,w);
-        if(!bw) continue;
-        const tw = teamWeek[t.ab][w];
-        const scarcity = 1/teamStrongCount[t.ab];
-        const stability = survivorStability(tw);
-        const value = bw.p * (1 + scarcity*0.6) * Math.pow(stability, 0.6);
-        candidates.push({team:t.ab, week:w, p:bw.p, value, tags:riskTags(tw)});
-      }
-    });
-    candidates.sort((a,b)=>b.value-a.value);
-
     const usedTeam = new Set();
     const usedWeek = new Set();
     const path = {};
     Object.keys(lockedWeeks).forEach(w=>{
       const wn = parseInt(w);
-      path[w] = {team:lockedWeeks[w], p: (blendedWinProb(lockedWeeks[w], wn)||{p:null}).p, locked:true, tags:riskTags(teamWeek[lockedWeeks[w]] && teamWeek[lockedWeeks[w]][wn])};
+      path[wn] = {team:lockedWeeks[w], p: (blendedWinProb(lockedWeeks[w], wn)||{p:null}).p, locked:true, tags:riskTags(teamWeek[lockedWeeks[w]] && teamWeek[lockedWeeks[w]][wn])};
       usedTeam.add(lockedWeeks[w]); usedWeek.add(wn);
     });
-    candidates.forEach(c=>{
-      if(usedWeek.has(c.week) || usedTeam.has(c.team)) return;
-      path[c.week] = {team:c.team, p:c.p, locked:false, tags:c.tags};
-      usedTeam.add(c.team); usedWeek.add(c.week);
-    });
+
+    // Fill weeks most-constrained-first (the week whose best still-available team is weakest gets
+    // served next), each time taking that week's best remaining team. This is deliberately NOT a
+    // pure "maximize the season-long product of all 18 win probabilities" search — that objective
+    // can mathematically prefer parking a genuinely weak team (e.g. a ~27% team) in an early week
+    // purely to keep two other teams free for their own single best week later in the season. That's
+    // real math, but it's not how anyone actually wants to play: a bad pick busts you immediately
+    // regardless of how good your other weeks would have been. This approach always takes the best
+    // team actually available for the week that needs it most, so no week gets stuck with a weak
+    // leftover team while a stronger team sits reserved for a marginally better matchup elsewhere.
+    let remainingWeeks = [];
+    for(let w=1; w<=18; w++) if(!usedWeek.has(w)) remainingWeeks.push(w);
+
+    while(remainingWeeks.length){
+      const weekBest = {};
+      remainingWeeks.forEach(w=>{
+        let best = null;
+        TEAMS.forEach(t=>{
+          if(usedTeam.has(t.ab)) return;
+          const bw = blendedWinProb(t.ab, w);
+          if(!bw) return;
+          const tw = teamWeek[t.ab][w];
+          const stability = survivorStability(tw);
+          const value = bw.p * Math.pow(stability, 0.6);
+          if(!best || value > best.value) best = {team:t.ab, p:bw.p, value, tags:riskTags(tw)};
+        });
+        weekBest[w] = best;
+      });
+      let targetWeek = null, targetVal = Infinity;
+      remainingWeeks.forEach(w=>{
+        const v = weekBest[w] ? weekBest[w].value : -1; // a week with zero options is maximally urgent
+        if(v < targetVal){ targetVal = v; targetWeek = w; }
+      });
+      const choice = weekBest[targetWeek];
+      if(choice){
+        path[targetWeek] = {team:choice.team, p:choice.p, locked:false, tags:choice.tags};
+        usedTeam.add(choice.team);
+      } else {
+        path[targetWeek] = null;
+      }
+      usedWeek.add(targetWeek);
+      remainingWeeks = remainingWeeks.filter(w=>w!==targetWeek);
+    }
 
     let html = "";
     let survivalProduct = 1;
+    let lowConfCount = 0;
     for(let w=1; w<=18; w++){
       const entry = path[w];
       if(!entry){
@@ -922,13 +982,17 @@
       const pct = entry.p ? Math.round(entry.p*100) : "?";
       const lineTxt = lineTextForTeam(entry.team, w);
       const tagStr = (entry.tags && entry.tags.length) ? ` <span class="muted">[${entry.tags.join(" \u00b7 ")}]</span>` : "";
+      const lowConf = entry.p !== null && entry.p < 0.55;
+      if(lowConf) lowConfCount++;
+      const warnStr = lowConf ? ` <span style="color:#e08a3d;">\u26a0\ufe0f below coin-flip-safe</span>` : "";
       html += `<div class="opt-week"><span class="wk-label">Wk ${w}</span>
-        <span class="team-chip" style="background:${(byAb[entry.team]||{}).color||'#333'}">${entry.team}</span>
+        <span class="team-chip" style="background:${(byAb[entry.team]||{}).color||'#333'}; color:${chipTextColor((byAb[entry.team]||{}).color)};">${entry.team}</span>
         <span class="conf-bar"><div class="conf-fill" style="width:${pct}%"></div></span>
-        <span style="font-size:11px;">${lineTxt?`DK ${lineTxt} &middot; `:""}${pct}%${entry.locked?" &middot; locked":""}${tagStr}</span>
+        <span style="font-size:11px;">${lineTxt?`DK ${lineTxt} &middot; `:""}${pct}%${entry.locked?" &middot; locked":""}${tagStr}${warnStr}</span>
       </div>`;
     }
-    html = `<div class="muted" style="margin-bottom:8px;">Full-season survival probability at this path: <strong>${(survivalProduct*100).toFixed(2)}%</strong> (illustrative &mdash; real variance is much higher than the model captures). Path also weighs division games, primetime, holiday windows, and international trips as extra-chaos spots &mdash; see tags.</div>` + html;
+    const lowConfNote = lowConfCount ? ` ${lowConfCount} week${lowConfCount>1?"s":""} came in below coin-flip-safe (55%) \u2014 marked \u26a0\ufe0f above. That happens when every remaining team is genuinely thin that week, not because the optimizer chose to gamble.` : " No week dropped below coin-flip-safe (55%).";
+    html = `<div class="muted" style="margin-bottom:8px;">Full-season survival probability at this path: <strong>${(survivalProduct*100).toFixed(2)}%</strong> (illustrative &mdash; real variance is much higher than the model captures).${lowConfNote} Path also weighs division games, primetime, holiday windows, and international trips as extra-chaos spots &mdash; see tags.</div>` + html;
     document.getElementById("optResult").innerHTML = html;
   }
   document.getElementById("runOptBtn").addEventListener("click", runOptimizer);
@@ -940,7 +1004,7 @@
     ranked.forEach((t,i)=>{
       html += `<div class="rank-row">
         <span class="rank-num">${i+1}</span>
-        <span class="team-chip" style="background:${t.color}">${t.ab}</span>
+        <span class="team-chip" style="background:${t.color}; color:${chipTextColor(t.color)};">${t.ab}</span>
         <span style="flex:1;">${t.name}</span>
         <span class="conf-bar"><div class="conf-fill" style="width:${Math.round(t.wp*100)}%"></div></span>
         <span style="width:40px; text-align:right; font-size:12px;">${Math.round(t.wp*100)}%</span>
@@ -952,8 +1016,10 @@
   // ---------- UI: Outlook ----------
   function renderOutlookOptions(){
     const sel = document.getElementById("teamSelect");
+    const prevValue = sel.value;
     sel.innerHTML = [...TEAMS].sort((a,b)=>a.name.localeCompare(b.name)).map(t=>`<option value="${t.ab}">${t.name}</option>`).join("");
-    sel.addEventListener("change", ()=>renderOutlook(sel.value));
+    if(prevValue) sel.value = prevValue; // keep the user's selection across re-renders (entry switch, refresh, etc.)
+    sel.onchange = ()=>renderOutlook(sel.value); // assignment (not addEventListener) so re-calling this never stacks duplicate handlers
   }
   function renderOutlook(ab){
     if(!ab) return;
@@ -974,7 +1040,7 @@
     }
     const wp = currentWP(ab);
     document.getElementById("outlookBody").innerHTML = `
-      <h3 style="color:${t.color==='#000000'?'#ddd':t.color}">${t.name} &middot; ${t.conf} ${t.div}</h3>
+      <h3><span class="team-badge" style="background:${t.color}; color:${chipTextColor(t.color)};">${t.ab}</span> ${t.name} &middot; ${t.conf} ${t.div}</h3>
       <p class="muted">Blended strength rating: <strong>${Math.round(wp*100)}%</strong> win rate (2025 finish blended with 2026 results as they come in).</p>
       <div class="outlook-grid">${cellsHtml}</div>
       <p class="footnote">Green edge = favorable spot (&ge;60% model win prob), gold = coin-flip range, red = tough spot.</p>
@@ -1011,7 +1077,11 @@
   function renderAll(){
     renderEntrySelect();
     if(!liveDataOk){
-      document.getElementById("boardTable").innerHTML = "<tr><td style='padding:16px;'>No schedule data available yet.</td></tr>";
+      // Only touch <tbody> here — replacing the whole <table>'s innerHTML would destroy the
+      // <thead> element, and a later successful renderBoard() call does
+      // document.querySelector("#boardTable thead") and assumes it still exists.
+      document.querySelector("#boardTable thead").innerHTML = "";
+      document.querySelector("#boardTable tbody").innerHTML = "<tr><td style='padding:16px;'>No schedule data available yet.</td></tr>";
       return;
     }
     renderBoard();
