@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Whizkid Survivor Pools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --field-green-dark:#0b1f14;
+    --field-green:#123423;
+    --field-green-light:#1b4a30;
+    --gold:#d4af37;
+    --gold-bright:#f2cd5c;
+    --white:#f4f1e8;
+    --gray:#8fa398;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, rgba(212,175,55,0.06), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(212,175,55,0.05), transparent 40%),
+      linear-gradient(160deg, var(--field-green-dark), #081911 70%);
+    min-height:100vh;
+    font-family:'Oswald', sans-serif;
+    color:var(--white);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:60px 20px 40px;
+  }
+  header{
+    text-align:center;
+    margin-bottom:50px;
+  }
+  .kicker{
+    letter-spacing:4px;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--gold);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Anton', sans-serif;
+    font-size:clamp(38px, 7vw, 64px);
+    text-transform:uppercase;
+    letter-spacing:2px;
+    background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    line-height:1;
+  }
+  .subhead{
+    color:var(--gray);
+    font-size:15px;
+    margin-top:14px;
+    font-weight:400;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:24px;
+    width:100%;
+    max-width:960px;
+  }
+  .card{
+    position:relative;
+    background:linear-gradient(160deg, var(--field-green), var(--field-green-dark));
+    border:1px solid rgba(212,175,55,0.25);
+    border-radius:14px;
+    padding:32px 26px;
+    text-decoration:none;
+    color:var(--white);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    overflow:hidden;
+    transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;
+    height:4px;
+    background:linear-gradient(90deg, var(--gold), var(--gold-bright));
+    opacity:0;
+    transition:opacity .25s ease;
+  }
+  .card:hover{
+    transform:translateY(-4px);
+    border-color:var(--gold);
+    box-shadow:0 12px 30px rgba(0,0,0,0.4), 0 0 0 1px rgba(212,175,55,0.15);
+  }
+  .card:hover::before{opacity:1;}
+  .card-tag{
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:600;
+  }
+  .card-title{
+    font-family:'Anton', sans-serif;
+    font-size:30px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .card-desc{
+    color:var(--gray);
+    font-size:13.5px;
+    line-height:1.5;
+    font-weight:400;
+  }
+  .card-arrow{
+    margin-top:auto;
+    padding-top:14px;
+    font-size:13px;
+    color:var(--gold-bright);
+    font-weight:600;
+    letter-spacing:1px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .card-arrow svg{transition:transform .25s ease;}
+  .card:hover .card-arrow svg{transform:translateX(4px);}
+  footer{
+    margin-top:60px;
+    color:var(--gray);
+    font-size:12px;
+    letter-spacing:1px;
+    text-align:center;
+  }
+  footer .brand{color:var(--gold);font-weight:600;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Survivor Pool Command Center</div>
+  <h1>Whizkid</h1>
+  <div class="subhead">Pick your sport. Track your board. Don't get eliminated.</div>
+</header>
+
+<div class="grid">
+
+  <a class="card" href="mlb.html">
+    <div class="card-tag">Baseball · 26 Weeks</div>
+    <div class="card-title">MLB Survivor</div>
+    <div class="card-desc">Live MLB Stats API data, Bayesian-blended win probabilities, and weekly picks tracked from Opening Day through the stretch run.</div>
+    <div class="card-arrow">Open dashboard
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </div>
+  </a>
+
+  <a class="card" href="nfl.html">
+    <div class="card-tag">Football · 18 Weeks</div>
+    <div class="card-title">NFL Survivor</div>
+    <div class="card-desc">Full 32-team grid with live DraftKings lines, multi-entry support, and risk-adjusted optimizer rankings for every week.</div>
+    <div class="card-arrow">Open dashboard
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </div>
+  </a>
+
+  <a class="card" href="cfb.html">
+    <div class="card-tag">College Football · 2 Picks/Wk</div>
+    <div class="card-title">CFB Survivor</div>
+    <div class="card-desc">AP Top 25 plus every Power Conference team, spread-based win modeling, and a two-pick-per-week optimizer.</div>
+    <div class="card-arrow">Open dashboard
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </div>
+  </a>
+
+</div>
+
+<footer>
+  Built &amp; maintained by <span class="brand">Whizkid</span> · BChunn &amp; Whizkid
+</footer>
+
+</body>
+</html>
