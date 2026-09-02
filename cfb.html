@@ -30,7 +30,6 @@
     min-height:100vh;
   }
   h1,h2,h3,.display{font-family:'Anton',sans-serif; font-weight:400; letter-spacing:0.5px;}
-  .yard-label{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:2px;}
 
   header.top{
     padding:18px 16px 14px; border-bottom:3px solid var(--gold);
@@ -91,23 +90,14 @@
   table{width:100%; border-collapse:collapse; font-size:0.82rem;}
   th,td{padding:6px 6px; text-align:left; border-bottom:1px solid var(--line);}
   th{color:var(--chalk-dim); font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:0.68rem; letter-spacing:1px;}
-  tr.usedrow{opacity:0.45;}
-  tr.pickedrow{background:rgba(215,162,51,0.12);}
 
   .week-block{margin-bottom:14px;}
   .week-head{
     display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;
     font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:1px; font-size:0.8rem; color:var(--gold-bright);
   }
-  .game-row{
-    display:flex; align-items:center; justify-content:space-between; gap:8px;
-    padding:8px 8px; border-radius:8px; background:rgba(0,0,0,0.18); margin-bottom:5px; font-size:0.82rem;
-  }
-  .game-row.taken{border:1.5px solid var(--gold); background:rgba(215,162,51,0.1);}
-  .matchup{display:flex; align-items:center; gap:6px; flex:1; min-width:0;}
-  .matchup img{width:20px; height:20px; object-fit:contain; flex-shrink:0;}
-  .vs{color:var(--chalk-dim); font-size:0.7rem;}
   .confbadge{font-size:0.68rem; padding:2px 6px; border-radius:10px; font-weight:700;}
+  .vs{color:var(--chalk-dim); font-size:0.7rem;}
   .conf-high{background:rgba(63,143,95,0.25); color:#8fe0ab;}
   .conf-mid{background:rgba(215,162,51,0.25); color:var(--gold-bright);}
   .conf-low{background:rgba(192,57,43,0.25); color:#ff9d8f;}
@@ -122,7 +112,6 @@
     background:rgba(255,255,255,0.02);
   }
   .side.side-picked{border:1.5px solid var(--gold); background:rgba(215,162,51,0.12);}
-  .side.side-nopick{opacity:0.55;}
   .side-team{display:flex; align-items:center; gap:6px; flex:1; min-width:0;}
   .side-team img{width:20px; height:20px; object-fit:contain; flex-shrink:0;}
   .side-name{font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -132,12 +121,6 @@
     flex-shrink:0; font-size:0.68rem; font-family:'Oswald',sans-serif; letter-spacing:0.5px;
     color:var(--chalk-dim); background:rgba(255,255,255,0.06); padding:2px 6px; border-radius:6px;
   }
-
-  .grid-strategy{overflow-x:auto;}
-  .grid-strategy table{min-width:700px;}
-  .grid-strategy td.usedcell{background:rgba(192,57,43,0.18); color:#ff9d8f; text-align:center;}
-  .grid-strategy td.availcell{text-align:center; color:var(--safe); font-weight:700;}
-  .grid-strategy td.byecell{text-align:center; color:var(--chalk-dim);}
 
   .tier-block{margin-bottom:10px;}
   .tier-title{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:1px; font-size:0.75rem; color:var(--gold-bright); margin-bottom:4px;}
@@ -206,7 +189,6 @@
    ============================================================ */
 
 const CONF_GROUPS = { 1:'ACC', 4:'Big 12', 5:'Big Ten', 8:'SEC', 17:'Mountain West' };
-const SEASON_YEAR = 2026;
 
 // Exact contest schedule pulled from Splash Sports "Team Survivor" (contest_01KZ2BRC218RNJPW9S2M49601F)
 // Each week's slate window (first kickoff, per the contest page) — used for the ESPN odds/score lookup range.
@@ -246,21 +228,47 @@ function buildSplashSchedule(){
 }
 const SPLASH_SCHEDULE = buildSplashSchedule();
 
-// manual aliases: Splash display name -> normalized ESPN match override
-const NAME_ALIASES = {
-  'san jose state':'san jose state', // normalized strips accents anyway
+// ---------- composite power ratings (static snapshot, pulled 2026-09-02) ----------
+// Blend of Bill Connelly's SP+ (ESPN) and Jeff Sagarin's ratings, both real preseason 2026 data.
+// (Sonny Moore's Power Ratings could not be located as a currently live, independently hosted
+// source for 2026, so this composite uses the two systems that were actually available.)
+// SP+ is a point-differential-style efficiency metric centered near 0; Sagarin's is an absolute
+// point-scale rating where a direct subtraction between two teams' ratings approximates the
+// expected margin. SP+ was linearly rescaled onto Sagarin's point scale (fit against the ~138
+// teams both systems cover) before averaging, so the composite itself is also a point-scale
+// rating: composite(A) - composite(B) + home edge ≈ expected home margin.
+// This is a snapshot, not live data — Sagarin/SP+ don't offer a CORS-friendly API a browser can
+// poll directly, so this needs a manual refresh periodically as the season progresses.
+const POWER_RATINGS_RAW = "Ohio State:103.1,Oregon:100.6,Notre Dame:98.8,Indiana:98.1,Georgia:96.9,Texas:95.6,Miami-Florida:93.8,Texas Tech:91.9,Texas A&M:91.8,LSU:91.3,Oklahoma:90.6,Alabama:89.5,Michigan:89.2,Mississippi:88.6,Tennessee:87.5,Penn State:86.8,Washington:86.5,Florida:86.3,Southern California:85.4,Missouri:85.0,Iowa:84.8,BYU:84.3,South Carolina:83.1,Auburn:82.6,SMU:82.3,Clemson:82.2,Louisville:81.3,Illinois:80.5,Utah:80.4,Nebraska:79.6,Vanderbilt:79.6,Virginia:78.8,Kansas State:78.3,Arizona:78.3,Houston:77.7,Virginia Tech:77.7,Wisconsin:77.6,Minnesota:77.3,Pittsburgh:77.1,Kentucky:76.8,UCLA:76.8,Mississippi State:76.1,Florida State:76.0,Northwestern:75.8,TCU:75.8,Georgia Tech:75.7,Arizona State:75.5,Oklahoma State:75.4,Arkansas:75.3,Maryland:74.3,Baylor:73.8,Duke:73.6,Kansas:73.2,California:73.0,Wake Forest:72.6,North Carolina:72.6,Rutgers:72.5,Boise State:72.1,Michigan State:71.7,NC State:71.7,Central Florida(UCF):71.2,Cincinnati:71.2,West Virginia:70.3,Colorado:69.7,Iowa State:68.6,Purdue:68.5,Syracuse:68.0,Memphis:67.3,Navy:67.3,San Diego State:67.2,UNLV:67.1,North Dakota State:66.9,Stanford:66.7,Boston College:66.0,New Mexico:66.0,UTSA:65.9,James Madison:65.4,South Florida:65.2,Army West Point:64.7,Texas State:64.2,Tulane:63.9,Fresno State:63.7,East Carolina:63.6,Washington State:63.0,Hawai'i:63.0,Air Force:62.3,Old Dominion:60.9,Liberty:60.9,Miami-Ohio:60.7,Western Michigan:60.2,Florida Atlantic:60.1,Western Kentucky:59.7,Oregon State:59.7,Tulsa:59.6,Marshall:59.0,Troy:58.4,Toledo:58.0,Utah State:58.0,Temple:57.6,Louisiana Tech:57.3,North Texas:56.8,Louisiana-Lafayette:56.5,Jacksonville State:56.5,Connecticut:55.9,Colorado State:55.8,Wyoming:55.8,Georgia Southern:55.5,Arkansas State:55.3,Ohio:54.8,Delaware:54.7,Appalachian State:54.7,San Jose State:54.5,Kennesaw State:54.4,Nevada:54.4,South Alabama:53.7,Central Michigan:53.1,Fla. International:52.9,Coastal Carolina:52.4,Buffalo:52.4,Eastern Michigan:52.2,Rice:51.8,Bowling Green:51.4,New Mexico State:50.6,Northern Illinois:49.6,UAB:49.4,Missouri State:48.5,UTEP:47.7,Southern Miss:47.3,Akron:46.4,Kent State:44.9,Sacramento State:44.6,Middle Tennessee:43.6,Charlotte:43.3,Georgia State:42.7,Ball State:42.7,Sam Houston State:42.6,LouisianaMonroe(ULM):42.4,Massachusetts:35.2";
+const POWER_RATING_BY_NAME = {}; // normalized name -> composite rating
+POWER_RATINGS_RAW.split(',').forEach(pair=>{
+  const idx = pair.lastIndexOf(':');
+  const name = pair.slice(0,idx), rating = parseFloat(pair.slice(idx+1));
+  POWER_RATING_BY_NAME[normName(name)] = rating;
+});
+function powerRatingFor(teamId){
+  const t = TEAM_REGISTRY[teamId];
+  if(!t) return null;
+  const direct = POWER_RATING_BY_NAME[normName(t.location||'')];
+  if(direct != null) return direct;
+  // fall back to a looser prefix match for naming variants not caught by normName alone
+  const n = normName(t.location||'');
+  for(const key in POWER_RATING_BY_NAME){
+    if(key.startsWith(n) || n.startsWith(key)) return POWER_RATING_BY_NAME[key];
+  }
+  return null;
+}
+
+// Splash Sports team names that don't exactly match ESPN's "location" field.
+// Note: deliberately no Miami (OH)->Miami alias here — that would risk silently mismatching
+// Miami (OH) games to Miami (FL) if the direct match ever failed, which is worse than skipping the game.
+const NAME_ALIAS_MAP = {
+  'umass':'massachusetts', 'louisiana monroe':'ul monroe'
 };
 function normName(s){
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'') // strip accents
     .toLowerCase().replace(/[().'&-]/g,' ').replace(/\s+/g,' ').trim();
 }
-const CACHE_KEYS = {
-  teams: 'cfb_surv26_teams_v1',
-  rankings: 'cfb_surv26_ranks_v1',
-  schedule: 'cfb_surv26_sched_v1',
-  weeks: 'cfb_surv26_weeks_v1'
-};
-const TTL = { teams: 12*3600*1000, rankings: 3*3600*1000, schedule: 3*3600*1000, weeks: 24*3600*1000 };
 const PICKS_KEY = 'cfb_surv26_picks_v1';
 
 let STATE = {
@@ -273,18 +281,6 @@ let STATE = {
 };
 
 // ---------- utils ----------
-function cacheGet(key, ttl){
-  try{
-    const raw = localStorage.getItem(key);
-    if(!raw) return null;
-    const obj = JSON.parse(raw);
-    if(Date.now() - obj.t > ttl) return null;
-    return obj.v;
-  }catch(e){ return null; }
-}
-function cacheSet(key, v){
-  try{ localStorage.setItem(key, JSON.stringify({t:Date.now(), v})); }catch(e){}
-}
 function toast(msg){
   const host = document.getElementById('toastHost');
   const el = document.createElement('div');
@@ -316,12 +312,6 @@ async function fetchJSON(url){
 // unlike the /teams?groups=X endpoint, which we found does NOT filter by conference at all) ----------
 const TEAM_REGISTRY = {};   // id -> {id, location, name, abbr, logo, color, conferenceId}
 const NAME_INDEX = {};      // normalized name -> id
-
-// Splash Sports team names that don't exactly match ESPN's "location" field
-const NAME_ALIAS_MAP = {
-  'umass':'massachusetts', 'miami oh':'miami', 'louisiana monroe':'ul monroe',
-  'ul monroe':'louisiana monroe'
-};
 
 function registerTeam(team){
   if(!team || !team.id) return;
@@ -472,13 +462,6 @@ async function loadWeekGames(weekNumber, force){
   return games;
 }
 
-async function loadAllWeeks(force){
-  for(const w of STATE.weeks){
-    await loadWeekGames(w.number, force);
-  }
-  buildTeamPool(); // final pass once every week's teams are registered
-}
-
 function currentAndFutureWeeks(){
   const now = new Date();
   const idx = STATE.weeks.findIndex(w=> new Date(w.end+'T23:59:59Z') >= now);
@@ -489,9 +472,6 @@ function currentAndFutureWeeks(){
 // win probability for a team in a given game, using spread if available, else rank-based fallback
 function winProb(game, teamId){
   const isHome = game.home.id===teamId;
-  const t = STATE.teamPool[teamId];
-  const oppId = isHome?game.away.id:game.home.id;
-  const opp = STATE.teamPool[oppId];
   if(typeof game.spread === 'number'){
     const sigma=16;
     const homeMargin = -game.spread; // positive = home favored
@@ -499,13 +479,32 @@ function winProb(game, teamId){
     const pHome = normalCDF(z);
     return isHome ? pHome : 1-pHome;
   }
-  // fallback: rank-based
-  const rt = t?.rank || 40, ro = opp?.rank || 40;
-  const diff = ro - rt; // positive => team is better ranked (lower number = better, so invert)
-  let base = 0.5 + Math.min(Math.max(diff/60,-0.35),0.35);
-  if(isHome) base += 0.03;
-  if(!opp) base += 0.05; // opponent not in our tracked pool -> likely lower-tier for a ranked/conf team
-  return Math.min(Math.max(base,0.05),0.95);
+  // fallback: composite power rating (only used when no Vegas line is posted yet).
+  // The composite is on a point-differential scale (see POWER_RATINGS_RAW above), so this uses
+  // the exact same margin -> win% conversion as the real spread branch — just with our own
+  // power-rating differential standing in for the Vegas line.
+  const rHome = powerRatingFor(game.home.id);
+  const rAway = powerRatingFor(game.away.id);
+  if(rHome != null && rAway != null){
+    const sigma = 16;
+    const homeMargin = (rHome - rAway) + 2.5; // +2.5 home field, consistent with real spread branch
+    const pHome = normalCDF(homeMargin/sigma);
+    return isHome ? pHome : 1-pHome;
+  }
+  // last-resort fallback if a team is missing from the composite entirely (e.g. an FCS opponent
+  // in an early buy game): fall back to the coarse tiered placeholder.
+  function strengthRank(team){
+    if(team?.rank) return team.rank;
+    return team ? 35 : 70;
+  }
+  const homeTeam = STATE.teamPool[game.home.id];
+  const awayTeam = STATE.teamPool[game.away.id];
+  const rankHome = strengthRank(homeTeam), rankAway = strengthRank(awayTeam);
+  const diff = rankAway - rankHome; // positive => home is the stronger team
+  let pHomeBase = 0.5 + Math.min(Math.max(diff/150,-0.40),0.40);
+  pHomeBase += 0.025; // home field
+  pHomeBase = Math.min(Math.max(pHomeBase,0.05),0.95);
+  return isHome ? pHomeBase : 1-pHomeBase;
 }
 
 function tierForProb(p){
@@ -563,12 +562,21 @@ function usedTeamIds(entryId){
   return set;
 }
 
+function gameOpponentId(weekNumber, teamId){
+  const games = STATE.games[weekNumber] || [];
+  const g = games.find(gm=>gm.home.id===teamId || gm.away.id===teamId);
+  if(!g) return null;
+  return g.home.id===teamId ? g.away.id : g.home.id;
+}
+
 function makePick(entryId, weekNumber, teamId){
   const entry = STATE.entries[entryId];
   if(!entry) return;
   let arr = picksArr(entry, weekNumber);
   if(arr.includes(teamId)) return;
   if(arr.length >= PICKS_PER_WEEK){ toast(`Already have ${PICKS_PER_WEEK} picks for week ${weekNumber} — remove one first`); return; }
+  const opp = gameOpponentId(weekNumber, teamId);
+  if(opp && arr.includes(opp)){ toast("Can't pick both teams from the same game"); return; }
   arr = arr.concat([teamId]);
   entry.picks[weekNumber] = arr;
   saveEntries();
@@ -589,14 +597,6 @@ function normalizePicks(){
     });
   });
 }
-function toggleHighlight(entryId, weekNumber){
-  const entry = STATE.entries[entryId];
-  entry.highlights = entry.highlights || {};
-  entry.highlights[weekNumber] = !entry.highlights[weekNumber];
-  saveEntries();
-  render();
-}
-
 // ---------- rendering ----------
 function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
 function teamChip(teamId, size){
@@ -654,12 +654,13 @@ function renderBoard(){
       row.innerHTML = `
         <div class="game-meta muted">${g.shortDetail||''} ${g.neutral?'· Neutral site':''}</div>
         <div class="game-sides">
-          ${[{side:'away', d:awayD, o:g.away, p:pAway, vs:'@'}, {side:'home', d:homeD, o:g.home, p:pHome, vs:'vs'}].map(({side,d,o,p,vs})=>{
+          ${[{side:'away', d:awayD, o:g.away, p:pAway, vs:'@', opp:g.home.id}, {side:'home', d:homeD, o:g.home, p:pHome, vs:'vs', opp:g.away.id}].map(({side,d,o,p,vs,opp})=>{
             const tier = tierForProb(p);
             const isPicked = currentArr.includes(o.id);
             const isUsed = used.has(o.id) && !isPicked;
             const isFullBlock = weekFull && !isPicked;
-            const btnLabel = isPicked?'✓ Picked':isUsed?'Used':isFullBlock?`${PICKS_PER_WEEK}/${PICKS_PER_WEEK}`:'Pick';
+            const oppPicked = currentArr.includes(opp) && !isPicked;
+            const btnLabel = isPicked?'✓ Picked':isUsed?'Used':oppPicked?'Opp. picked':isFullBlock?`${PICKS_PER_WEEK}/${PICKS_PER_WEEK}`:'Pick';
             return `<div class="side ${isPicked?'side-picked':''}">
               <div class="side-team">
                 <img src="${d.logo}" onerror="this.style.display='none'">
@@ -667,7 +668,7 @@ function renderBoard(){
               </div>
               <span class="confbadge ${tier.cls}">${fmtPct(p)}</span>
               ${o.ml ? `<span class="ml-tag">${o.ml.startsWith('-')||o.ml.startsWith('+')?o.ml:(parseInt(o.ml,10)>0?'+':'')+o.ml}</span>` : ''}
-              <button ${(isUsed||isFullBlock)?'disabled':''} data-pick="${o.id}" data-week="${w.number}" class="${isPicked?'gold':''}" style="padding:6px 10px; font-size:0.75rem;">${btnLabel}</button>
+              <button ${(isUsed||isFullBlock||oppPicked)?'disabled':''} data-pick="${o.id}" data-week="${w.number}" class="${isPicked?'gold':''}" style="padding:6px 10px; font-size:0.75rem;">${btnLabel}</button>
             </div>`;
           }).join('')}
         </div>
@@ -748,17 +749,27 @@ function renderOptimizer(){
         });
       });
       candidates.sort((a,b)=>b.p-a.p);
+      const pickedOpps = new Set();
+      function takeSafe(list, n){
+        const out = [];
+        for(const c of list){
+          if(out.length>=n) break;
+          if(pickedOpps.has(c.teamId)) continue; // opponent already chosen this week
+          out.push(c); pickedOpps.add(c.oppId);
+        }
+        return out;
+      }
       let picks=[];
       if(riskLevel==='conservative'){
-        picks = candidates.slice(0,PICKS_PER_WEEK);
+        picks = takeSafe(candidates, PICKS_PER_WEEK);
       } else if(riskLevel==='moderate'){
-        const solid = candidates.filter(c=>c.p>=0.62);
-        picks = solid.slice(0,PICKS_PER_WEEK);
-        candidates.forEach(c=>{ if(picks.length<PICKS_PER_WEEK && !picks.find(x=>x.teamId===c.teamId)) picks.push(c); });
+        const solid = candidates.filter(c=>c.p>=0.62 && c.p<0.85); // strong picks, but hold back the biggest locks
+        picks = takeSafe(solid, PICKS_PER_WEEK);
+        if(picks.length<PICKS_PER_WEEK) picks = picks.concat(takeSafe(candidates.filter(c=>!picks.find(x=>x.teamId===c.teamId)), PICKS_PER_WEEK-picks.length));
       } else {
         const mid = candidates.filter(c=> c.p>=0.55 && c.p<0.75);
-        picks = mid.slice(0,PICKS_PER_WEEK);
-        candidates.forEach(c=>{ if(picks.length<PICKS_PER_WEEK && !picks.find(x=>x.teamId===c.teamId)) picks.push(c); });
+        picks = takeSafe(mid, PICKS_PER_WEEK);
+        if(picks.length<PICKS_PER_WEEK) picks = picks.concat(takeSafe(candidates.filter(c=>!picks.find(x=>x.teamId===c.teamId)), PICKS_PER_WEEK-picks.length));
       }
       picks.forEach(choice=>{ path.push({week:w.number, ...choice}); usedSim.add(choice.teamId); });
     });
@@ -774,7 +785,7 @@ function renderOptimizer(){
       </tbody></table>
     </div>`;
   }).join('');
-  wrap.innerHTML = `<div class="card muted">Roadmaps assume you follow that strategy every remaining week and never repeat a team. Re-run after each result.</div>` + plans;
+  wrap.innerHTML = `<div class="card muted">Conservative always takes the single best team available. Moderate takes strong (62–85%) picks while holding back your biggest locks for later weeks. Aggressive deliberately picks closer games (55–75%) to save elite favorites for when you need them most. Roadmaps assume you follow that strategy every remaining week and never repeat a team — re-run after each result.</div>` + plans;
   return wrap;
 }
 
