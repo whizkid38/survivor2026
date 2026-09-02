@@ -246,16 +246,21 @@ POWER_RATINGS_RAW.split(',').forEach(pair=>{
   const name = pair.slice(0,idx), rating = parseFloat(pair.slice(idx+1));
   POWER_RATING_BY_NAME[normName(name)] = rating;
 });
+// ESPN location names that don't exactly match the Sagarin/SP+ naming used in POWER_RATINGS_RAW.
+const POWER_RATING_ALIASES = {
+  'umass':'massachusetts', 'usc':'southern california', 'louisiana monroe':'louisianamonroe ulm',
+  'ole miss':'mississippi', 'uconn':'connecticut', 'ucf':'central florida ucf',
+  'miami':'miami florida', 'miami oh':'miami ohio', 'florida international':'fla international',
+  'sam houston':'sam houston state', 'army':'army west point', 'louisiana':'louisiana lafayette'
+};
 function powerRatingFor(teamId){
   const t = TEAM_REGISTRY[teamId];
   if(!t) return null;
-  const direct = POWER_RATING_BY_NAME[normName(t.location||'')];
-  if(direct != null) return direct;
-  // fall back to a looser prefix match for naming variants not caught by normName alone
   const n = normName(t.location||'');
-  for(const key in POWER_RATING_BY_NAME){
-    if(key.startsWith(n) || n.startsWith(key)) return POWER_RATING_BY_NAME[key];
-  }
+  if(POWER_RATING_BY_NAME[n] != null) return POWER_RATING_BY_NAME[n];
+  if(POWER_RATING_ALIASES[n] != null) return POWER_RATING_BY_NAME[POWER_RATING_ALIASES[n]] ?? null;
+  // no fuzzy/prefix fallback here — a wrong match (e.g. matching "Florida International" to
+  // "Florida" via a loose prefix check) is worse than falling through to the safe placeholder tier.
   return null;
 }
 
