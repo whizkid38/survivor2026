@@ -108,6 +108,7 @@
   .pickrow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 6px; border-bottom:1px solid rgba(255,255,255,0.07);}
   .pickrow:last-child{border-bottom:none;}
   .wk-label{font-weight:800; color:var(--gold); min-width:56px; font-size:13px;}
+  .pool2-badge{background:#7d2f8f; color:#fff; font-size:9px; padding:1px 5px; border-radius:8px; font-weight:800; vertical-align:middle;}
   .used-badge{background:rgba(255,255,255,0.08); color:var(--chalk-dim); font-size:10px; padding:2px 6px; border-radius:10px;}
   .conf-bar{height:6px; border-radius:3px; background:rgba(255,255,255,0.1); overflow:hidden; width:70px;}
   .conf-fill{height:100%; background:linear-gradient(90deg,#c0392b,#d9a441,#5aa96a);}
@@ -164,7 +165,13 @@
     <button class="btn ghost" id="newEntryBtn">+ New</button>
     <button class="btn ghost" id="renameEntryBtn">Rename</button>
     <button class="btn ghost" id="deleteEntryBtn">Delete</button>
+    <label for="poolSelect">Pool:</label>
+    <select id="poolSelect">
+      <option value="pool1">Pool 1 &mdash; 1 pick/week, all season</option>
+      <option value="pool2">Pool 2 &mdash; 1 pick/week thru Wk13, 2 picks/week Wk14&ndash;18</option>
+    </select>
   </div>
+  <p class="muted" id="poolNote" style="margin:-6px 0 12px;"></p>
 
   <nav class="tabs">
     <button data-tab="board" class="active">Strategy Board</button>
@@ -210,7 +217,7 @@
   <section class="panel" id="tab-picks">
     <div class="card">
       <h2>Our Picks</h2>
-      <p class="muted">Pick one team per week for the entry selected above. A team can only be used once per entry, and once you pick it, it drops off the Strategy Board for that entry. Each entry keeps its own picks, so you can run multiple strategies side by side.</p>
+      <p class="muted">Pick a team per week for the entry selected above. A team can only be used once per entry, and once you pick it, it drops off the Strategy Board for that entry. If this entry is set to Pool 2, weeks 14&ndash;18 need two different teams to both win. Each entry keeps its own picks and its own pool setting, so you can run multiple strategies side by side.</p>
       <div id="picksList"></div>
       <div style="margin-top:10px;"><button class="btn ghost" id="clearPicksBtn">Clear all picks</button></div>
     </div>
@@ -362,11 +369,23 @@
   const ENTRIES_KEY = "nfl_surv26_entries_v1";
   const ALL_PICKS_KEY = "nfl_surv26_allpicks_v1";
   const ALL_HIGHLIGHTS_KEY = "nfl_surv26_allhighlights_v1";
+  const POOL2_START_WEEK = 14; // Pool 2 requires 2 team picks per week from this week on
 
   let schedule = null; // {1: [...games], 2: [...], ...}
   let teamWeek = {};   // teamAb -> {week: gameInfo}
   let liveDataOk = false;
   let lastFailedWeeks = []; // weeks that failed to fetch (blank on board != real bye)
+
+  // How many teams must be picked for a given week under a given pool type
+  function requiredPicksForWeek(week, poolType){
+    return (poolType === "pool2" && week >= POOL2_START_WEEK) ? 2 : 1;
+  }
+  // Normalizes a stored pick value (string for a single pick, array for a double-pick week) into an array
+  function picksArrayForWeek(picks, week){
+    const v = picks[week];
+    if(!v) return [];
+    return (Array.isArray(v) ? v : [v]).filter(Boolean);
+  }
 
   // ---------- Entries (multiple strategies/parlays per user) ----------
   function loadEntriesState(){
@@ -374,7 +393,7 @@
     try{ state = JSON.parse(localStorage.getItem(ENTRIES_KEY)||"null"); }catch(e){ state = null; }
     if(!state || !state.list || !state.list.length){
       const defaultId = "e1";
-      state = { list:[{id:defaultId, name:"Entry 1"}], activeId: defaultId };
+      state = { list:[{id:defaultId, name:"Entry 1", poolType:"pool1"}], activeId: defaultId };
       // migrate legacy single-entry picks if present
       const legacy = localStorage.getItem(LEGACY_PICKS_KEY);
       if(legacy){
@@ -387,6 +406,10 @@
       safeLSSet(ENTRIES_KEY, JSON.stringify(state));
     }
     if(!state.list.some(e=>e.id===state.activeId)) state.activeId = state.list[0].id;
+    // backfill poolType for entries saved before Pool 2 existed
+    let needsSave = false;
+    state.list.forEach(e=>{ if(!e.poolType){ e.poolType = "pool1"; needsSave = true; } });
+    if(needsSave) saveEntriesState(state);
     return state;
   }
   function saveEntriesState(state){ safeLSSet(ENTRIES_KEY, JSON.stringify(state)); }
@@ -419,12 +442,32 @@
     return !!h[key];
   }
 
+  function getActiveEntry(){
+    const state = loadEntriesState();
+    return state.list.find(e=>e.id===state.activeId);
+  }
   function renderEntrySelect(){
     const state = loadEntriesState();
     const sel = document.getElementById("entrySelect");
     sel.innerHTML = state.list.map(e=>`<option value="${e.id}" ${e.id===state.activeId?"selected":""}>${escapeHtml(e.name)}</option>`).join("");
+    const active = state.list.find(e=>e.id===state.activeId);
+    const poolSel = document.getElementById("poolSelect");
+    poolSel.value = (active && active.poolType) || "pool1";
+    const poolNote = document.getElementById("poolNote");
+    poolNote.textContent = poolSel.value === "pool2"
+      ? `Weeks 1\u201313 are one pick each. Starting Week ${POOL2_START_WEEK}, this entry needs two different teams to both win, every week \u2014 plan for that stretch early.`
+      : `One pick a week, all 18 weeks, no repeats.`;
   }
   function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+  document.getElementById("poolSelect").addEventListener("change", (e)=>{
+    const state = loadEntriesState();
+    const active = state.list.find(en=>en.id===state.activeId);
+    if(!active) return;
+    active.poolType = e.target.value;
+    saveEntriesState(state);
+    renderAll();
+  });
 
   document.getElementById("entrySelect").addEventListener("change", (e)=>{
     const state = loadEntriesState();
@@ -437,7 +480,7 @@
     if(!name) return;
     const state = loadEntriesState();
     const id = "e"+Date.now().toString(36)+Math.floor(Math.random()*1000);
-    state.list.push({id, name});
+    state.list.push({id, name, poolType:"pool1"});
     state.activeId = id;
     saveEntriesState(state);
     renderAll();
@@ -774,8 +817,12 @@
   function renderBoard(){
     const thead = document.querySelector("#boardTable thead");
     const tbody = document.querySelector("#boardTable tbody");
+    const poolType = (getActiveEntry()||{}).poolType || "pool1";
     let headHtml = "<tr><th class='team-col'>Team</th>";
-    for(let w=1; w<=18; w++) headHtml += `<th>Wk${w}</th>`;
+    for(let w=1; w<=18; w++){
+      const req = requiredPicksForWeek(w, poolType);
+      headHtml += `<th>Wk${w}${req===2?' <span class="pool2-badge">2x</span>':''}</th>`;
+    }
     headHtml += "</tr>";
     thead.innerHTML = headHtml;
 
@@ -853,47 +900,78 @@
     saveAllPicks(all);
   }
   function getUsedTeamsForActiveEntry(){
-    return new Set(Object.values(loadPicks()).filter(Boolean));
+    const picks = loadPicks();
+    const used = new Set();
+    Object.keys(picks).forEach(w=>{ picksArrayForWeek(picks, w).forEach(t=>used.add(t)); });
+    return used;
   }
 
   function renderPicks(){
     const picks = loadPicks();
-    const usedTeams = new Set(Object.values(picks).filter(Boolean));
+    const usedTeams = getUsedTeamsForActiveEntry();
+    const poolType = (getActiveEntry()||{}).poolType || "pool1";
     let html = "";
     for(let w=1; w<=18; w++){
-      const availableTeams = TEAMS.filter(t=>{
-        const hasGame = teamWeek[t.ab] && teamWeek[t.ab][w];
-        return hasGame && (!usedTeams.has(t.ab) || picks[w]===t.ab);
-      }).sort((a,b)=>{
-        const pa = blendedWinProb(a.ab,w); const pb = blendedWinProb(b.ab,w);
-        return (pb?pb.p:0) - (pa?pa.p:0);
-      });
-      const currentPick = picks[w] || "";
-      let options = `<option value="">&mdash; no pick &mdash;</option>`;
-      availableTeams.forEach(t=>{
-        const bw = blendedWinProb(t.ab, w);
-        const lineTxt = lineTextForTeam(t.ab, w);
-        const pct = bw ? Math.round(bw.p*100) : null;
-        const label = lineTxt ? `DK ${lineTxt}` : (pct!==null ? `~${pct}%` : "");
-        options += `<option value="${t.ab}" ${t.ab===currentPick?"selected":""}>${t.ab} ${label}</option>`;
-      });
-      const confPick = currentPick ? blendedWinProb(currentPick, w) : null;
-      const confPct = confPick ? Math.round(confPick.p*100) : 0;
-      const confLine = currentPick ? lineTextForTeam(currentPick, w) : null;
+      const req = requiredPicksForWeek(w, poolType);
+      const thisWeekPicks = picksArrayForWeek(picks, w);
+      let selectsHtml = "";
+      for(let slot=0; slot<req; slot++){
+        const currentVal = thisWeekPicks[slot] || "";
+        const availableTeams = TEAMS.filter(t=>{
+          const hasGame = teamWeek[t.ab] && teamWeek[t.ab][w];
+          return hasGame && (!usedTeams.has(t.ab) || t.ab===currentVal);
+        }).sort((a,b)=>{
+          const pa = blendedWinProb(a.ab,w); const pb = blendedWinProb(b.ab,w);
+          return (pb?pb.p:0) - (pa?pa.p:0);
+        });
+        let options = `<option value="">&mdash; no pick &mdash;</option>`;
+        availableTeams.forEach(t=>{
+          const bw = blendedWinProb(t.ab, w);
+          const lineTxt = lineTextForTeam(t.ab, w);
+          const pct = bw ? Math.round(bw.p*100) : null;
+          const label = lineTxt ? `DK ${lineTxt}` : (pct!==null ? `~${pct}%` : "");
+          options += `<option value="${t.ab}" ${t.ab===currentVal?"selected":""}>${t.ab} ${label}</option>`;
+        });
+        selectsHtml += `<select data-week="${w}" data-slot="${slot}" class="pick-select" style="flex:1;">${options}</select>`;
+      }
+      let confPct = 0, confLabel = "";
+      if(req===1){
+        const currentPick = thisWeekPicks[0] || "";
+        const confPick = currentPick ? blendedWinProb(currentPick, w) : null;
+        confPct = confPick ? Math.round(confPick.p*100) : 0;
+        const confLine = currentPick ? lineTextForTeam(currentPick, w) : null;
+        confLabel = currentPick ? (confLine?`DK ${confLine}`:confPct+"%") : "";
+      } else {
+        if(thisWeekPicks.length===2){
+          const bw1 = blendedWinProb(thisWeekPicks[0], w);
+          const bw2 = blendedWinProb(thisWeekPicks[1], w);
+          if(bw1 && bw2){ confPct = Math.round(bw1.p*bw2.p*100); confLabel = confPct+"% both"; }
+        } else if(thisWeekPicks.length===1){
+          confLabel = "need 2nd";
+        }
+      }
       html += `<div class="pickrow">
-        <span class="wk-label">Wk ${w}</span>
-        <select data-week="${w}" class="pick-select" style="flex:1;">${options}</select>
+        <span class="wk-label">Wk ${w}${req===2?' <span class="pool2-badge">2x</span>':''}</span>
+        <div style="flex:1; display:flex; gap:6px; flex-wrap:wrap;">${selectsHtml}</div>
         <div class="conf-bar"><div class="conf-fill" style="width:${confPct}%"></div></div>
-        <span style="width:56px; text-align:right; font-size:11px;">${currentPick?(confLine?`DK ${confLine}`:confPct+"%"):""}</span>
+        <span style="width:70px; text-align:right; font-size:11px;">${confLabel}</span>
       </div>`;
     }
     document.getElementById("picksList").innerHTML = html;
     document.querySelectorAll(".pick-select").forEach(sel=>{
       sel.addEventListener("change", (e)=>{
         const w = e.target.getAttribute("data-week");
+        const slot = parseInt(e.target.getAttribute("data-slot"),10);
         const val = e.target.value;
         const p = loadPicks();
-        if(val) p[w]=val; else delete p[w];
+        const req = requiredPicksForWeek(parseInt(w,10), (getActiveEntry()||{}).poolType || "pool1");
+        const arr = picksArrayForWeek(p, w).slice();
+        while(arr.length < req) arr.push("");
+        arr[slot] = val;
+        const cleaned = arr.filter(Boolean);
+        if(cleaned.length===0) delete p[w];
+        else if(req===1) p[w] = cleaned[0];
+        else p[w] = cleaned;
         savePicks(p);
         renderPicks();
         if(document.getElementById("tab-board").classList.contains("active")) renderBoard();
@@ -914,34 +992,49 @@
   // ---------- UI: Optimizer ----------
   function runOptimizer(){
     const picks = loadPicks();
+    const poolType = (getActiveEntry()||{}).poolType || "pool1";
     const lockedWeeks = {};
-    Object.keys(picks).forEach(w=>{ if(picks[w]) lockedWeeks[w]=picks[w]; });
+    Object.keys(picks).forEach(w=>{
+      const arr = picksArrayForWeek(picks, w);
+      if(arr.length) lockedWeeks[w] = arr;
+    });
 
     const usedTeam = new Set();
     const usedWeek = new Set();
-    const path = {};
+    const path = {}; // week -> {teams:[...], p: combinedProb, tags:[{team,tags}], locked}
     Object.keys(lockedWeeks).forEach(w=>{
-      const wn = parseInt(w);
-      path[wn] = {team:lockedWeeks[w], p: (blendedWinProb(lockedWeeks[w], wn)||{p:null}).p, locked:true, tags:riskTags(teamWeek[lockedWeeks[w]] && teamWeek[lockedWeeks[w]][wn])};
-      usedTeam.add(lockedWeeks[w]); usedWeek.add(wn);
+      const wn = parseInt(w,10);
+      const teams = lockedWeeks[w];
+      const req = requiredPicksForWeek(wn, poolType);
+      const perTeam = teams.map(ab=>({team:ab, tags:riskTags(teamWeek[ab] && teamWeek[ab][wn])}));
+      let combinedP = null;
+      if(teams.length === req){
+        const probs = teams.map(ab=>{ const bw = blendedWinProb(ab, wn); return bw ? bw.p : null; });
+        combinedP = probs.every(p=>p!==null) ? probs.reduce((a,b)=>a*b, 1) : null;
+      }
+      path[wn] = {teams, p:combinedP, locked:true, perTeam, partial: teams.length < req};
+      teams.forEach(ab=>usedTeam.add(ab));
+      usedWeek.add(wn);
     });
 
-    // Fill weeks most-constrained-first (the week whose best still-available team is weakest gets
-    // served next), each time taking that week's best remaining team. This is deliberately NOT a
-    // pure "maximize the season-long product of all 18 win probabilities" search — that objective
-    // can mathematically prefer parking a genuinely weak team (e.g. a ~27% team) in an early week
-    // purely to keep two other teams free for their own single best week later in the season. That's
-    // real math, but it's not how anyone actually wants to play: a bad pick busts you immediately
-    // regardless of how good your other weeks would have been. This approach always takes the best
-    // team actually available for the week that needs it most, so no week gets stuck with a weak
-    // leftover team while a stronger team sits reserved for a marginally better matchup elsewhere.
+    // Fill weeks most-constrained-first (the week whose best still-available option is weakest gets
+    // served next), each time taking the best remaining team(s) for that week. Deliberately NOT a pure
+    // "maximize the season-long product of all win probabilities" search — that objective can
+    // mathematically prefer parking a genuinely weak team in an early week purely to keep stronger
+    // teams free for their own best week later. A bad pick busts you immediately regardless of how
+    // good other weeks would have been, so this always takes the best option actually available for
+    // whichever week needs it most. For Pool 2's double-pick weeks (14+), "best option" is the best
+    // available PAIR, which naturally scores as more urgent than a single pick (a product of two
+    // probabilities is always lower than either alone) — so the fill order naturally reserves enough
+    // strong teams to cover that stretch instead of spending them all early.
     let remainingWeeks = [];
     for(let w=1; w<=18; w++) if(!usedWeek.has(w)) remainingWeeks.push(w);
 
     while(remainingWeeks.length){
       const weekBest = {};
       remainingWeeks.forEach(w=>{
-        let best = null;
+        const req = requiredPicksForWeek(w, poolType);
+        const options = [];
         TEAMS.forEach(t=>{
           if(usedTeam.has(t.ab)) return;
           const bw = blendedWinProb(t.ab, w);
@@ -949,19 +1042,27 @@
           const tw = teamWeek[t.ab][w];
           const stability = survivorStability(tw);
           const value = bw.p * Math.pow(stability, 0.6);
-          if(!best || value > best.value) best = {team:t.ab, p:bw.p, value, tags:riskTags(tw)};
+          options.push({team:t.ab, p:bw.p, value, tags:riskTags(tw)});
         });
-        weekBest[w] = best;
+        options.sort((a,b)=>b.value-a.value);
+        const chosen = options.slice(0, req);
+        if(chosen.length < req){
+          weekBest[w] = null; // not enough viable teams left this week
+        } else {
+          const combinedValue = chosen.reduce((acc,c)=>acc*c.value, 1);
+          const combinedP = chosen.reduce((acc,c)=>acc*c.p, 1);
+          weekBest[w] = {teams:chosen.map(c=>c.team), p:combinedP, value:combinedValue, perTeam:chosen.map(c=>({team:c.team, tags:c.tags}))};
+        }
       });
       let targetWeek = null, targetVal = Infinity;
       remainingWeeks.forEach(w=>{
-        const v = weekBest[w] ? weekBest[w].value : -1; // a week with zero options is maximally urgent
+        const v = weekBest[w] ? weekBest[w].value : -1; // a week with zero/insufficient options is maximally urgent
         if(v < targetVal){ targetVal = v; targetWeek = w; }
       });
       const choice = weekBest[targetWeek];
       if(choice){
-        path[targetWeek] = {team:choice.team, p:choice.p, locked:false, tags:choice.tags};
-        usedTeam.add(choice.team);
+        path[targetWeek] = {teams:choice.teams, p:choice.p, locked:false, perTeam:choice.perTeam};
+        choice.teams.forEach(ab=>usedTeam.add(ab));
       } else {
         path[targetWeek] = null;
       }
@@ -974,25 +1075,32 @@
     let lowConfCount = 0;
     for(let w=1; w<=18; w++){
       const entry = path[w];
-      if(!entry){
-        html += `<div class="opt-week"><span class="wk-label">Wk ${w}</span><span class="muted">no viable team left</span></div>`;
+      const req = requiredPicksForWeek(w, poolType);
+      if(!entry || (entry.locked && entry.partial)){
+        const msg = entry && entry.partial ? `only ${entry.teams.length} of ${req} picked \u2014 finish this week on Our Picks` : "no viable team left";
+        html += `<div class="opt-week"><span class="wk-label">Wk ${w}${req===2?' <span class="pool2-badge">2x</span>':''}</span><span class="muted">${msg}</span></div>`;
         continue;
       }
       if(entry.p) survivalProduct *= entry.p;
-      const pct = entry.p ? Math.round(entry.p*100) : "?";
-      const lineTxt = lineTextForTeam(entry.team, w);
-      const tagStr = (entry.tags && entry.tags.length) ? ` <span class="muted">[${entry.tags.join(" \u00b7 ")}]</span>` : "";
-      const lowConf = entry.p !== null && entry.p < 0.55;
+      const pct = entry.p!==null && entry.p!==undefined ? Math.round(entry.p*100) : "?";
+      const chipsHtml = entry.teams.map(ab=>{
+        const lineTxt = lineTextForTeam(ab, w);
+        return `<span class="team-chip" style="background:${(byAb[ab]||{}).color||'#333'}; color:${chipTextColor((byAb[ab]||{}).color)};">${ab}${lineTxt?` ${lineTxt}`:""}</span>`;
+      }).join(" ");
+      const allTags = [...new Set((entry.perTeam||[]).flatMap(pt=>pt.tags))];
+      const tagStr = allTags.length ? ` <span class="muted">[${allTags.join(" \u00b7 ")}]</span>` : "";
+      const lowConf = entry.p !== null && entry.p !== undefined && entry.p < (req===2 ? 0.55*0.55 : 0.55);
       if(lowConf) lowConfCount++;
       const warnStr = lowConf ? ` <span style="color:#e08a3d;">\u26a0\ufe0f below coin-flip-safe</span>` : "";
-      html += `<div class="opt-week"><span class="wk-label">Wk ${w}</span>
-        <span class="team-chip" style="background:${(byAb[entry.team]||{}).color||'#333'}; color:${chipTextColor((byAb[entry.team]||{}).color)};">${entry.team}</span>
+      html += `<div class="opt-week"><span class="wk-label">Wk ${w}${req===2?' <span class="pool2-badge">2x</span>':''}</span>
+        ${chipsHtml}
         <span class="conf-bar"><div class="conf-fill" style="width:${pct}%"></div></span>
-        <span style="font-size:11px;">${lineTxt?`DK ${lineTxt} &middot; `:""}${pct}%${entry.locked?" &middot; locked":""}${tagStr}${warnStr}</span>
+        <span style="font-size:11px;">${pct}%${entry.locked?" &middot; locked":""}${tagStr}${warnStr}</span>
       </div>`;
     }
-    const lowConfNote = lowConfCount ? ` ${lowConfCount} week${lowConfCount>1?"s":""} came in below coin-flip-safe (55%) \u2014 marked \u26a0\ufe0f above. That happens when every remaining team is genuinely thin that week, not because the optimizer chose to gamble.` : " No week dropped below coin-flip-safe (55%).";
-    html = `<div class="muted" style="margin-bottom:8px;">Full-season survival probability at this path: <strong>${(survivalProduct*100).toFixed(2)}%</strong> (illustrative &mdash; real variance is much higher than the model captures).${lowConfNote} Path also weighs division games, primetime, holiday windows, and international trips as extra-chaos spots &mdash; see tags.</div>` + html;
+    const lowConfNote = lowConfCount ? ` ${lowConfCount} week${lowConfCount>1?"s":""} came in below coin-flip-safe \u2014 marked \u26a0\ufe0f above. That happens when every remaining team (or pair) is genuinely thin that week, not because the optimizer chose to gamble.` : " No week dropped below coin-flip-safe.";
+    const poolNote = poolType==="pool2" ? ` Pool 2 rules applied: two teams required each week from Wk ${POOL2_START_WEEK} on \u2014 the fill order automatically reserves enough strength for that stretch instead of spending it all early.` : "";
+    html = `<div class="muted" style="margin-bottom:8px;">Full-season survival probability at this path: <strong>${(survivalProduct*100).toFixed(2)}%</strong> (illustrative &mdash; real variance is much higher than the model captures).${lowConfNote}${poolNote} Path also weighs division games, primetime, holiday windows, and international trips as extra-chaos spots &mdash; see tags.</div>` + html;
     document.getElementById("optResult").innerHTML = html;
   }
   document.getElementById("runOptBtn").addEventListener("click", runOptimizer);
@@ -1024,11 +1132,14 @@
   function renderOutlook(ab){
     if(!ab) return;
     const t = byAb[ab];
+    const poolType = (getActiveEntry()||{}).poolType || "pool1";
     let cellsHtml = "";
     for(let w=1; w<=18; w++){
+      const req = requiredPicksForWeek(w, poolType);
+      const wkLabel = `Wk${w}${req===2?' <span class="pool2-badge">2x</span>':''}`;
       const tw = teamWeek[ab] && teamWeek[ab][w];
       if(!tw){
-        cellsHtml += `<div class="outlook-cell"><span class="wk">Wk${w}</span>BYE</div>`;
+        cellsHtml += `<div class="outlook-cell"><span class="wk">${wkLabel}</span>BYE</div>`;
         continue;
       }
       const bw = blendedWinProb(ab,w);
@@ -1036,7 +1147,7 @@
       const lineTxt = lineTextForTeam(ab, w);
       const tags = riskTags(tw);
       const diffClass = pct===null ? "" : pct>=60 ? "diff-easy" : pct>=45 ? "diff-mid" : "diff-hard";
-      cellsHtml += `<div class="outlook-cell ${diffClass}" title="${tags.length?'Risk: '+tags.join(', '):''}"><span class="wk">Wk${w}</span>${tw.isHome?"":"@"}${tw.opp}<br>${lineTxt?`DK ${lineTxt}`:(pct!==null?"~"+pct+"%":"&mdash;")}${tags.length?`<br><span style="font-size:8.5px; color:var(--gold);">${tags.join(" \u00b7 ")}</span>`:""}</div>`;
+      cellsHtml += `<div class="outlook-cell ${diffClass}" title="${tags.length?'Risk: '+tags.join(', '):''}"><span class="wk">${wkLabel}</span>${tw.isHome?"":"@"}${tw.opp}<br>${lineTxt?`DK ${lineTxt}`:(pct!==null?"~"+pct+"%":"&mdash;")}${tags.length?`<br><span style="font-size:8.5px; color:var(--gold);">${tags.join(" \u00b7 ")}</span>`:""}</div>`;
     }
     const wp = currentWP(ab);
     document.getElementById("outlookBody").innerHTML = `
