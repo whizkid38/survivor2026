@@ -239,12 +239,23 @@ const SPLASH_SCHEDULE = buildSplashSchedule();
 // rating: composite(A) - composite(B) + home edge ≈ expected home margin.
 // This is a snapshot, not live data — Sagarin/SP+ don't offer a CORS-friendly API a browser can
 // poll directly, so this needs a manual refresh periodically as the season progresses.
-const POWER_RATINGS_RAW = "Ohio State:103.1,Oregon:100.6,Notre Dame:98.8,Indiana:98.1,Georgia:96.9,Texas:95.6,Miami-Florida:93.8,Texas Tech:91.9,Texas A&M:91.8,LSU:91.3,Oklahoma:90.6,Alabama:89.5,Michigan:89.2,Mississippi:88.6,Tennessee:87.5,Penn State:86.8,Washington:86.5,Florida:86.3,Southern California:85.4,Missouri:85.0,Iowa:84.8,BYU:84.3,South Carolina:83.1,Auburn:82.6,SMU:82.3,Clemson:82.2,Louisville:81.3,Illinois:80.5,Utah:80.4,Nebraska:79.6,Vanderbilt:79.6,Virginia:78.8,Kansas State:78.3,Arizona:78.3,Houston:77.7,Virginia Tech:77.7,Wisconsin:77.6,Minnesota:77.3,Pittsburgh:77.1,Kentucky:76.8,UCLA:76.8,Mississippi State:76.1,Florida State:76.0,Northwestern:75.8,TCU:75.8,Georgia Tech:75.7,Arizona State:75.5,Oklahoma State:75.4,Arkansas:75.3,Maryland:74.3,Baylor:73.8,Duke:73.6,Kansas:73.2,California:73.0,Wake Forest:72.6,North Carolina:72.6,Rutgers:72.5,Boise State:72.1,Michigan State:71.7,NC State:71.7,Central Florida(UCF):71.2,Cincinnati:71.2,West Virginia:70.3,Colorado:69.7,Iowa State:68.6,Purdue:68.5,Syracuse:68.0,Memphis:67.3,Navy:67.3,San Diego State:67.2,UNLV:67.1,North Dakota State:66.9,Stanford:66.7,Boston College:66.0,New Mexico:66.0,UTSA:65.9,James Madison:65.4,South Florida:65.2,Army West Point:64.7,Texas State:64.2,Tulane:63.9,Fresno State:63.7,East Carolina:63.6,Washington State:63.0,Hawai'i:63.0,Air Force:62.3,Old Dominion:60.9,Liberty:60.9,Miami-Ohio:60.7,Western Michigan:60.2,Florida Atlantic:60.1,Western Kentucky:59.7,Oregon State:59.7,Tulsa:59.6,Marshall:59.0,Troy:58.4,Toledo:58.0,Utah State:58.0,Temple:57.6,Louisiana Tech:57.3,North Texas:56.8,Louisiana-Lafayette:56.5,Jacksonville State:56.5,Connecticut:55.9,Colorado State:55.8,Wyoming:55.8,Georgia Southern:55.5,Arkansas State:55.3,Ohio:54.8,Delaware:54.7,Appalachian State:54.7,San Jose State:54.5,Kennesaw State:54.4,Nevada:54.4,South Alabama:53.7,Central Michigan:53.1,Fla. International:52.9,Coastal Carolina:52.4,Buffalo:52.4,Eastern Michigan:52.2,Rice:51.8,Bowling Green:51.4,New Mexico State:50.6,Northern Illinois:49.6,UAB:49.4,Missouri State:48.5,UTEP:47.7,Southern Miss:47.3,Akron:46.4,Kent State:44.9,Sacramento State:44.6,Middle Tennessee:43.6,Charlotte:43.3,Georgia State:42.7,Ball State:42.7,Sam Houston State:42.6,LouisianaMonroe(ULM):42.4,Massachusetts:35.2";
+const POWER_RATINGS_RAW = "Notre Dame:95.4,Ohio State:95.2,Texas:93.8,Georgia:93.0,Indiana:91.8,LSU:91.6,Miami-Florida:91.6,Oregon:90.3,Texas A&M:90.0,Oklahoma:88.9,Alabama:88.1,Penn State:86.9,Florida:86.5,Tennessee:85.7,Mississippi:84.3,South Carolina:84.2,Iowa:84.2,Southern California:83.7,Utah:81.7,Texas Tech:81.5,Washington:81.2,Kansas State:81.2,BYU:81.1,Virginia:80.3,Virginia Tech:80.3,Louisville:79.9,UCLA:79.7,Pittsburgh:79.6,SMU:79.6,Missouri:79.6,Nebraska:79.5,Michigan:79.4,Vanderbilt:79.3,Minnesota:79.2,Arizona:78.7,Mississippi State:78.6,Auburn:78.5,Kentucky:78.3,Arizona State:77.9,Northwestern:77.6,Maryland:76.8,Illinois:76.4,Kansas:75.9,Houston:75.5,Central Florida(UCF):75.0,Florida State:74.9,Baylor:74.8,Clemson:74.7,Duke:74.4,North Carolina:74.3,Boise State:74.1,Arkansas:74.0,Cincinnati:74.0,Wisconsin:73.9,TCU:73.4,Syracuse:73.3,Georgia Tech:72.4,Colorado:72.1,Wake Forest:71.4,Army West Point:71.3,Iowa State:71.2,Michigan State:70.8,San Diego State:70.5,New Mexico:70.5,North Dakota State:70.3,Purdue:69.7,Memphis:69.7,NC State:69.6,UTSA:69.6,Oklahoma State:69.1,UNLV:68.9,California:68.5,West Virginia:67.9,Navy:67.8,James Madison:67.1,Western Michigan:66.8,Air Force:66.7,Tulsa:66.4,Washington State:66.0,South Florida:65.6,Stanford:65.0,Louisiana Tech:64.8,Louisiana-Lafayette:64.2,Temple:64.1,Boston College:63.8,Appalachian State:63.8,Rutgers:63.8,Tulane:63.6,Connecticut:63.5,Nevada:63.1,East Carolina:62.3,Texas State:62.3,Kennesaw State:62.3,Oregon State:62.2,Colorado State:62.1,Old Dominion:62.1,Liberty:61.6,Georgia Southern:61.5,Hawai'i:61.1,Jacksonville State:61.0,Toledo:60.8,Fresno State:60.4,Delaware:60.0,North Texas:59.7,San Jose State:59.2,Rice:59.0,Florida Atlantic:58.5,South Alabama:58.3,Miami-Ohio:58.3,Troy:58.2,Coastal Carolina:58.1,Marshall:57.6,Arkansas State:56.9,Bowling Green:56.7,Fla. International:56.5,New Mexico State:56.4,Eastern Michigan:56.3,Southern Miss:56.3,Ohio:55.9,Western Kentucky:55.6,Utah State:55.4,UAB:55.2,Buffalo:55.2,Wyoming:54.5,Georgia State:52.7,Sacramento State:52.5,Central Michigan:52.3,Akron:51.7,Northern Illinois:51.1,Middle Tennessee:51.0,Sam Houston State:50.2,Massachusetts:50.1,Missouri State:50.0,UTEP:49.5,Ball State:48.6,Kent State:46.0,LouisianaMonroe(ULM):44.3,Charlotte:44.1";
 const POWER_RATING_BY_NAME = {}; // normalized name -> composite rating
 POWER_RATINGS_RAW.split(',').forEach(pair=>{
   const idx = pair.lastIndexOf(':');
   const name = pair.slice(0,idx), rating = parseFloat(pair.slice(idx+1));
   POWER_RATING_BY_NAME[normName(name)] = rating;
+});
+// Conference labels for teams outside the 5 conferences this dashboard originally tracked (ACC, Big 12,
+// Big Ten, SEC, Mountain West). Needed because of real conference realignment since that list was set —
+// several familiar programs (Fresno State, Boise State, San Diego State, etc.) now play in a rebuilt
+// Pac-12 that isn't one of the 5 tracked conferences, so without this they'd have no conference label
+// and wouldn't show up in Team Outlook / Power Rankings at all.
+const CONF_FALLBACK_RAW = "Akron:MAC,Appalachian State:Sun Belt,Arkansas State:Sun Belt,Army West Point:American,Ball State:MAC,Boise State:Pac-12,Bowling Green:MAC,Buffalo:MAC,Central Michigan:MAC,Charlotte:American,Coastal Carolina:Sun Belt,Colorado State:Pac-12,Connecticut:Independent,Delaware:Conference USA,East Carolina:American,Eastern Michigan:MAC,Fla. International:Conference USA,Florida Atlantic:American,Fresno State:Pac-12,Georgia Southern:Sun Belt,Georgia State:Sun Belt,Jacksonville State:Conference USA,James Madison:Sun Belt,Kennesaw State:Conference USA,Kent State:MAC,Liberty:Conference USA,Louisiana Tech:Sun Belt,Louisiana-Lafayette:Sun Belt,LouisianaMonroe(ULM):Sun Belt,Marshall:Sun Belt,Massachusetts:MAC,Memphis:American,Miami-Ohio:MAC,Middle Tennessee:Conference USA,Missouri State:Conference USA,Navy:American,New Mexico State:Conference USA,North Texas:American,Notre Dame:Independent,Ohio:MAC,Old Dominion:Sun Belt,Oregon State:Pac-12,Rice:American,Sacramento State:MAC,Sam Houston State:Conference USA,San Diego State:Pac-12,South Alabama:Sun Belt,South Florida:American,Southern Miss:Sun Belt,Temple:American,Texas State:Pac-12,Toledo:MAC,Troy:Sun Belt,Tulane:American,Tulsa:American,UAB:American,UTSA:American,Utah State:Pac-12,Washington State:Pac-12,Western Kentucky:Conference USA,Western Michigan:MAC";
+const CONF_FALLBACK_BY_NAME = {};
+CONF_FALLBACK_RAW.split(',').forEach(pair=>{
+  const idx = pair.lastIndexOf(':');
+  CONF_FALLBACK_BY_NAME[normName(pair.slice(0,idx))] = pair.slice(idx+1);
 });
 // ESPN location names that don't exactly match the Sagarin/SP+ naming used in POWER_RATINGS_RAW.
 const POWER_RATING_ALIASES = {
@@ -391,6 +402,22 @@ function buildTeamPool(){
   STATE.teamPool = pool;
 }
 
+// Every team we've seen in real games, not just the 5-conference pool — used by Team Outlook and
+// Power Rankings so a team like Fresno State (now Pac-12, not one of the 5 originally tracked
+// conferences) still shows up, rather than only teams in STATE.teamPool.
+function allKnownTeams(){
+  const ranks = {};
+  AP_RANKS.forEach(r=>{ ranks[r.team.id] = r.current; });
+  return Object.values(TEAM_REGISTRY).map(t=>{
+    const n = normName(t.location||'');
+    const conf = CONF_GROUPS[t.conferenceId] || CONF_FALLBACK_BY_NAME[n] || 'FBS';
+    return {
+      id:t.id, name:(t.location||'')+(t.name?' '+t.name:''), abbr:t.abbr,
+      logo:t.logo, color:t.color, conf, rank: ranks[t.id]||null
+    };
+  });
+}
+
 function loadWeeks(){
   // fixed to the 13-week Splash Sports contest slate, not ESPN's own calendar
   STATE.weeks = Object.keys(SPLASH_SCHEDULE).map(k=>{
@@ -470,8 +497,8 @@ async function loadWeekGames(weekNumber, force){
 function currentAndFutureWeeks(){
   const now = new Date();
   const idx = STATE.weeks.findIndex(w=> new Date(w.end+'T23:59:59Z') >= now);
-  const startIdx = Math.max(0, idx-1);
-  return STATE.weeks.slice(startIdx===-1?0:startIdx);
+  if(idx === -1) return []; // season complete — no upcoming weeks left
+  return STATE.weeks.slice(idx);
 }
 
 // win probability for a team in a given game, using spread if available, else rank-based fallback
@@ -529,6 +556,20 @@ function loadEntries(){
   }
   const ids = Object.keys(STATE.entries);
   STATE.activeEntry = ids[0];
+  // One-time seed of the Week 1 picks already made (Mississippi State 344, Wake Forest 154) —
+  // guarded by a flag so it only ever runs once, regardless of what else is already in localStorage,
+  // and won't re-add them if later intentionally removed.
+  try{
+    const SEED_FLAG = 'cfb_surv26_seeded_wk1_v1';
+    if(!localStorage.getItem(SEED_FLAG)){
+      const entry = STATE.entries[STATE.activeEntry];
+      if(entry && (!entry.picks[1] || picksArr(entry,1).length===0)){
+        entry.picks[1] = ['344','154'];
+        saveEntries();
+      }
+      localStorage.setItem(SEED_FLAG, '1');
+    }
+  }catch(e){}
   // check URL hash for shared state
   if(location.hash && location.hash.length>1){
     try{
@@ -738,13 +779,43 @@ function renderPicks(){
 
 function renderOptimizer(){
   const wrap = document.createElement('div');
+  const entry = STATE.entries[STATE.activeEntry];
   const used = usedTeamIds(STATE.activeEntry);
   const wks = weeksToShow();
+
+  // "Your picks so far" — full history, including weeks no longer shown on the board.
+  const pickedWeeks = STATE.weeks.filter(w=>picksArr(entry,w.number).length).sort((a,b)=>a.number-b.number);
+  const historyHtml = pickedWeeks.length ? `<div class="card">
+    <h2>Your Picks So Far</h2>
+    <table><thead><tr><th>Wk</th><th>Team</th><th>Win %</th><th>Result</th></tr></thead><tbody>
+    ${pickedWeeks.map(w=>picksArr(entry,w.number).map(teamId=>{
+      const games = STATE.games[w.number]||[];
+      const g = games.find(gm=>gm.home.id===teamId||gm.away.id===teamId);
+      const p = g? winProb(g,teamId): null;
+      const result = g?.completed ? (((g.home.id===teamId?g.home.score:g.away.score)>(g.home.id===teamId?g.away.score:g.home.score))?'WIN':'LOSS') : (g?.state==='in'?'LIVE':'—');
+      return `<tr><td>${w.number}</td><td>${teamChip(teamId)}</td><td>${p?fmtPct(p):'—'}</td><td>${result==='WIN'?'<span style="color:var(--safe);font-weight:700;">WIN</span>':result==='LOSS'?'<span style="color:var(--danger);font-weight:700;">LOSS</span>':result==='LIVE'?'<span class="pill live">LIVE</span>':result}</td></tr>`;
+    }).join('')).join('')}
+    </tbody></table>
+  </div>` : '';
+
   function pathFor(riskLevel){
     const usedSim = new Set(used);
     const path = [];
     wks.forEach(w=>{
       const games = STATE.games[w.number]||[];
+      const alreadyPicked = picksArr(entry, w.number);
+      const pickedOpps = new Set();
+      // lock in whatever's already actually been picked for this week — the roadmap should
+      // build forward from real decisions, not silently recommend over the top of them.
+      alreadyPicked.forEach(teamId=>{
+        const g = games.find(gm=>gm.home.id===teamId||gm.away.id===teamId);
+        if(!g) return;
+        const oppId = g.home.id===teamId ? g.away.id : g.home.id;
+        path.push({week:w.number, teamId, p:winProb(g,teamId), oppId, locked:true});
+        pickedOpps.add(oppId);
+      });
+      const remaining = PICKS_PER_WEEK - alreadyPicked.length;
+      if(remaining <= 0) return;
       let candidates = [];
       games.forEach(g=>{
         [{o:g.home,opp:g.away},{o:g.away,opp:g.home}].forEach(({o,opp})=>{
@@ -754,27 +825,26 @@ function renderOptimizer(){
         });
       });
       candidates.sort((a,b)=>b.p-a.p);
-      const pickedOpps = new Set();
       function takeSafe(list, n){
         const out = [];
         for(const c of list){
           if(out.length>=n) break;
-          if(pickedOpps.has(c.teamId)) continue; // opponent already chosen this week
+          if(pickedOpps.has(c.teamId)) continue; // opponent already chosen this week (locked or simulated)
           out.push(c); pickedOpps.add(c.oppId);
         }
         return out;
       }
       let picks=[];
       if(riskLevel==='conservative'){
-        picks = takeSafe(candidates, PICKS_PER_WEEK);
+        picks = takeSafe(candidates, remaining);
       } else if(riskLevel==='moderate'){
         const solid = candidates.filter(c=>c.p>=0.62 && c.p<0.85); // strong picks, but hold back the biggest locks
-        picks = takeSafe(solid, PICKS_PER_WEEK);
-        if(picks.length<PICKS_PER_WEEK) picks = picks.concat(takeSafe(candidates.filter(c=>!picks.find(x=>x.teamId===c.teamId)), PICKS_PER_WEEK-picks.length));
+        picks = takeSafe(solid, remaining);
+        if(picks.length<remaining) picks = picks.concat(takeSafe(candidates.filter(c=>!picks.find(x=>x.teamId===c.teamId)), remaining-picks.length));
       } else {
         const mid = candidates.filter(c=> c.p>=0.55 && c.p<0.75);
-        picks = takeSafe(mid, PICKS_PER_WEEK);
-        if(picks.length<PICKS_PER_WEEK) picks = picks.concat(takeSafe(candidates.filter(c=>!picks.find(x=>x.teamId===c.teamId)), PICKS_PER_WEEK-picks.length));
+        picks = takeSafe(mid, remaining);
+        if(picks.length<remaining) picks = picks.concat(takeSafe(candidates.filter(c=>!picks.find(x=>x.teamId===c.teamId)), remaining-picks.length));
       }
       picks.forEach(choice=>{ path.push({week:w.number, ...choice}); usedSim.add(choice.teamId); });
     });
@@ -785,18 +855,18 @@ function renderOptimizer(){
     const survivalOdds = path.reduce((acc,p)=>acc*p.p, 1);
     return `<div class="tier-block card">
       <div class="tier-title">${level} Roadmap · Est. survival through shown weeks: ${fmtPct(survivalOdds)}</div>
-      <table><thead><tr><th>Wk</th><th>Team</th><th>Win %</th></tr></thead><tbody>
-      ${path.map(p=>`<tr><td>${p.week}</td><td>${teamChip(p.teamId)}</td><td>${fmtPct(p.p)}</td></tr>`).join('')}
+      <table><thead><tr><th>Wk</th><th>Team</th><th>Win %</th><th></th></tr></thead><tbody>
+      ${path.map(p=>`<tr${p.locked?' class="pickedrow"':''}><td>${p.week}</td><td>${teamChip(p.teamId)}</td><td>${fmtPct(p.p)}</td><td>${p.locked?'<span class="pill used">picked</span>':''}</td></tr>`).join('')}
       </tbody></table>
     </div>`;
   }).join('');
-  wrap.innerHTML = `<div class="card muted">Conservative always takes the single best team available. Moderate takes strong (62–85%) picks while holding back your biggest locks for later weeks. Aggressive deliberately picks closer games (55–75%) to save elite favorites for when you need them most. Roadmaps assume you follow that strategy every remaining week and never repeat a team — re-run after each result.</div>` + plans;
+  wrap.innerHTML = historyHtml + `<div class="card muted">Conservative always takes the single best team available. Moderate takes strong (62–85%) picks while holding back your biggest locks for later weeks. Aggressive deliberately picks closer games (55–75%) to save elite favorites for when you need them most. Weeks already picked are locked in as-is; only remaining slots get new recommendations, adjusted around what you've already chosen. Re-run after each result.</div>` + plans;
   return wrap;
 }
 
 function renderRankings(){
   const wrap = document.createElement('div');
-  const teams = Object.values(STATE.teamPool).sort((a,b)=>{
+  const teams = allKnownTeams().sort((a,b)=>{
     if(a.rank && b.rank) return a.rank-b.rank;
     if(a.rank) return -1;
     if(b.rank) return 1;
@@ -808,7 +878,7 @@ function renderRankings(){
     <td><span class="pill conf">${t.conf}</span></td>
   </tr>`).join('');
   wrap.innerHTML = `<div class="card"><h2>Power Rankings &amp; Pool</h2>
-    <div class="muted" style="margin-bottom:8px;">AP Top 25 blended with full rosters from ACC, Big 12, Big Ten, SEC &amp; Mountain West.</div>
+    <div class="muted" style="margin-bottom:8px;">AP Top 25 plus every team seen on the schedule so far.</div>
     <table><thead><tr><th>Rank</th><th>Team</th><th>Conf</th></tr></thead><tbody>${rows}</tbody></table>
   </div>`;
   return wrap;
@@ -818,15 +888,16 @@ function renderOutlook(){
   const wrap = document.createElement('div');
   const sel = document.createElement('div');
   sel.className='card';
-  const teams = Object.values(STATE.teamPool).sort((a,b)=>a.name.localeCompare(b.name));
+  const teamList = allKnownTeams().sort((a,b)=>a.name.localeCompare(b.name));
+  const teamsById = {}; teamList.forEach(t=>{ teamsById[t.id] = t; });
   sel.innerHTML = `<h2>Team Outlook</h2>
-    <div class="muted" style="margin-bottom:8px;">Pick a Top 25 or ACC/Big 12/Big Ten/SEC/Mountain West team to see its full remaining schedule, opponent-by-opponent win%, and results so far.</div>
-    <select id="outlookSelect">${teams.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select>
+    <div class="muted" style="margin-bottom:8px;">Pick any team on the schedule to see its full remaining slate, opponent-by-opponent win%, and results so far.</div>
+    <select id="outlookSelect">${teamList.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select>
     <div id="outlookDetail" style="margin-top:10px;"></div>`;
   wrap.appendChild(sel);
   const detail = sel.querySelector('#outlookDetail'); // direct reference — works even before this tab is attached to the live document
   function draw(teamId){
-    const t = STATE.teamPool[teamId];
+    const t = teamsById[teamId];
     if(!t){ detail.innerHTML = '<div class="muted">No data for this team yet.</div>'; return; }
     const upcoming = [];
     STATE.weeks.forEach(w=>{
@@ -847,7 +918,7 @@ function renderOutlook(){
       </tbody></table>`;
   }
   sel.querySelector('#outlookSelect').addEventListener('change', e=>draw(e.target.value));
-  if(teams[0]) draw(teams[0].id);
+  if(teamList[0]) draw(teamList[0].id);
   else detail.innerHTML = '<div class="muted">Team pool still loading — try again in a moment.</div>';
   return wrap;
 }
